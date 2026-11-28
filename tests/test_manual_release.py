@@ -44,7 +44,7 @@ def _run(step, path, **env):
 def test_workflow_uses_one_read_only_build_before_writer_and_not_after():
     orchestrator = workflow("verify")
     jobs = orchestrator["jobs"]
-    assert set(orchestrator["on"]) == {"push", "pull_request", "workflow_dispatch"}
+    assert set(orchestrator["on"]) == {"push", "pull_request", "merge_group", "workflow_dispatch"}
     assert jobs["version"]["with"]["replay-tag"] == "${{ inputs.release_tag || '' }}"
     assert set(workflow("manual")["on"]) == {"workflow_call"}
     assert set(workflow("manual")["jobs"]) == {"build"}
