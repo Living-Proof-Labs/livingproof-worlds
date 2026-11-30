@@ -51,21 +51,23 @@ def test_workflow_uses_one_read_only_build_before_writer_and_not_after():
     assert jobs["manual"]["needs"] == "version"
     assert jobs["manual"]["with"]["version"] == "${{ needs.version.outputs.semver-version }}"
     assert jobs["manual"]["permissions"] == {"contents": "read"}
-    assert set(jobs["release"]["needs"]) == {"verify", "version", "manual"}
-    assert set(jobs["deploy"]["needs"]) == {"version", "manual", "release"}
-    assert jobs["release"]["with"] == {
-        "expected-version": "${{ needs.manual.outputs.artifact-version }}",
-        "expected-commit": "${{ needs.manual.outputs.artifact-commit }}",
-    }
+    # Release-first (#57): verify gates the release; manual-release builds after it.
+    assert set(jobs["release"]["needs"]) == {"verify"}
+    assert set(jobs["deploy"]["needs"]) == {"version", "manual", "manual-release", "release"}
+    assert "with" not in jobs["release"]
     assert "github.event_name == 'push'" in jobs["release"]["if"]
-    assert "needs.version.outputs.git-tag != ''" in jobs["release"]["if"]
+    assert jobs["manual-release"]["needs"] == "release"
+    assert jobs["manual-release"]["with"]["version"] == "${{ needs.release.outputs.version }}"
     assert "needs.release.outputs.published == 'true'" in jobs["deploy"]["if"]
     assert "needs.release.result == 'success'" in jobs["deploy"]["if"]
     assert "github.event_name == 'workflow_dispatch'" in jobs["deploy"]["if"]
     assert "needs.release.result == 'skipped'" in jobs["deploy"]["if"]
-    for job in ("release", "deploy"):
-        assert "needs.manual.outputs.artifact-run-id == github.run_id" in jobs[job]["if"]
-        assert "needs.manual.outputs.artifact-attempt == github.run_attempt" in jobs[job]["if"]
+    for producer in ("manual", "manual-release"):
+        assert f"needs.{producer}.outputs.artifact-run-id == github.run_id" in jobs["deploy"]["if"]
+        assert (
+            f"needs.{producer}.outputs.artifact-attempt == github.run_attempt"
+            in jobs["deploy"]["if"]
+        )
     assert all("actions/checkout" not in step.get("uses", "") for step in jobs["deploy"]["steps"])
 
 
