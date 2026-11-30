@@ -60,11 +60,12 @@ jobs:
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
+    # Pull request preview from the candidate, and the workflow_dispatch retry of an
+    # existing published tag. A main push builds manual-release after the release (#57).
     needs: version
     if: >-
       (github.event_name == 'pull_request' && github.base_ref == 'main') ||
-      (github.ref == 'refs/heads/main' &&
-       (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))
+      (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
     uses: ./.github/workflows/manual.yml
@@ -85,7 +86,7 @@ jobs:
     permissions: {}
     env:
       NEEDS_JSON: ${{ toJSON(needs) }}
-      ALLOWED_SKIPS: '{"workflow_dispatch": ["verify"], "merge_group": ["version", "manual"]}'
+      ALLOWED_SKIPS: '{"push": ["manual"], "workflow_dispatch": ["verify"], "merge_group": ["version", "manual"]}'
     steps:
       - name: Require complete successful verification evidence
         run: |
@@ -112,36 +113,55 @@ jobs:
           print("All verification jobs passed: " + ", ".join(sorted(needs)))
           PYTHON
   release:
-    needs: [verify, version, manual]
-    if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      needs.version.outputs.git-tag != '' &&
-      needs.version.outputs.version == needs.manual.outputs.artifact-version &&
-      needs.manual.outputs.artifact-commit == github.sha &&
-      needs.manual.outputs.artifact-run-id == github.run_id &&
-      needs.manual.outputs.artifact-attempt == github.run_attempt &&
-      needs.manual.outputs.artifact-digest != ''
+    # Release-first (#57): verification gates the release; the manual is built after it.
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     uses: Living-Proof-Labs/collaboration-guidelines/.github/workflows/semantic-release.yml@v9.12.0
+  manual-release:
+    # Release-first (#57): the manual for the release's version and commit, built only
+    # when this push published tag v<version> at github.sha.
+    needs: release
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.release.result == 'success' &&
+      needs.release.outputs.published == 'true' &&
+      needs.release.outputs.version != '' &&
+      needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+      needs.release.outputs.commit == github.sha
+    permissions:
+      contents: read
+    uses: ./.github/workflows/manual.yml
     with:
-      expected-version: ${{ needs.manual.outputs.artifact-version }}
-      expected-commit: ${{ needs.manual.outputs.artifact-commit }}
+      version: ${{ needs.release.outputs.version }}
+      commit: ${{ needs.release.outputs.commit }}
+      plan-run: ${{ github.run_id }}
+      plan-attempt: ${{ github.run_attempt }}
   deploy:
-    needs: [version, manual, release]
+    # A main push deploys manual-release; the workflow_dispatch retry deploys manual.
+    needs: [version, manual, manual-release, release]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' &&
-      needs.version.result == 'success' && needs.manual.result == 'success' &&
-      needs.manual.outputs.artifact-commit == github.sha &&
-      needs.manual.outputs.artifact-run-id == github.run_id &&
-      needs.manual.outputs.artifact-attempt == github.run_attempt &&
-      needs.manual.outputs.artifact-digest != '' &&
-      ((github.event_name == 'push' && needs.release.result == 'success' &&
+      ((github.event_name == 'push' &&
+        needs.release.result == 'success' &&
         needs.release.outputs.published == 'true' &&
-        needs.release.outputs.version == needs.manual.outputs.artifact-version &&
-        needs.release.outputs.commit == needs.manual.outputs.artifact-commit) ||
+        needs.release.outputs.version != '' &&
+        needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+        needs.release.outputs.commit == github.sha &&
+        needs.manual-release.result == 'success' &&
+        needs.manual-release.outputs.artifact-version == needs.release.outputs.version &&
+        needs.manual-release.outputs.artifact-commit == needs.release.outputs.commit &&
+        needs.manual-release.outputs.artifact-run-id == github.run_id &&
+        needs.manual-release.outputs.artifact-attempt == github.run_attempt &&
+        needs.manual-release.outputs.artifact-digest != '') ||
        (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' &&
-        needs.release.result == 'skipped'))
+        needs.release.result == 'skipped' &&
+        needs.version.result == 'success' && needs.manual.result == 'success' &&
+        needs.manual.outputs.artifact-commit == github.sha &&
+        needs.manual.outputs.artifact-run-id == github.run_id &&
+        needs.manual.outputs.artifact-attempt == github.run_attempt &&
+        needs.manual.outputs.artifact-digest != ''))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -154,15 +174,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
-      CANDIDATE: ${{ needs.manual.outputs.artifact-commit }}
-      VERSION: ${{ needs.manual.outputs.artifact-version }}
-      DIGEST: ${{ needs.manual.outputs.artifact-digest }}
+      CANDIDATE: ${{ needs.manual-release.outputs.artifact-commit || needs.manual.outputs.artifact-commit }}
+      VERSION: ${{ needs.manual-release.outputs.artifact-version || needs.manual.outputs.artifact-version }}
+      DIGEST: ${{ needs.manual-release.outputs.artifact-digest || needs.manual.outputs.artifact-digest }}
       RELEASE_TAG: ${{ needs.release.outputs.git-tag || inputs.release_tag }}
     steps:
       - name: Require current main inside deployment lock
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: ${{ needs.manual.outputs.artifact-commit }}
+          CANDIDATE: ${{ needs.manual-release.outputs.artifact-commit || needs.manual.outputs.artifact-commit }}
         run: |
           current=$(gh api repos/Living-Proof-Labs/livingproof-worlds/git/ref/heads/main --jq .object.sha)
           test "$current" = "$CANDIDATE"
@@ -196,7 +216,7 @@ jobs:
             ' >/dev/null
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: repository-manual-${{ needs.manual.outputs.artifact-version }}-${{ needs.manual.outputs.artifact-commit }}-${{ github.run_attempt }}
+          name: repository-manual-${{ needs.manual-release.outputs.artifact-version || needs.manual.outputs.artifact-version }}-${{ needs.manual-release.outputs.artifact-commit || needs.manual.outputs.artifact-commit }}-${{ github.run_attempt }}
           path: verified-manual
       - name: Verify transport and package only the sealed HTML
         id: pages-package
