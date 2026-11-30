@@ -78,7 +78,9 @@ Expected URL: `https://docs.livingprooflabs.com/livingproof-worlds/`.
 This is a deployment target, not a verified live-site claim.
 Worlds verification uses the same manual build for pull requests to main, main
 pushes and an explicit delivery retry. Main is release-first: world verification
-gates the release writer, which tags main first, and only when that push published
+gates the release writer, which tags main first. A main push runs no version
+forecast before it; only pull requests and the explicit retry plan a version. Only
+when that push published
 `v<version>` at the exact commit is the manual built and sealed from the release's
 version and commit. Pages verifies the published
 stable release, exact current main commit and sealed bytes from that attempt
