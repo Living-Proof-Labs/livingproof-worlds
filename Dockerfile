@@ -3,7 +3,7 @@
 # Release guard tests run the workflow's jq checks inside this image.
 # Optional APT_MIRROR (empty by default) replaces deb.debian.org.
 ARG PYTHON_IMAGE=python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
-FROM ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 AS uv-tools
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv-tools
 FROM ${PYTHON_IMAGE} AS development
 ARG APT_MIRROR=
 COPY --from=uv-tools /uv /uvx /usr/local/bin/
