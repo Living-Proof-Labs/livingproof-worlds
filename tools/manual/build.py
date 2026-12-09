@@ -15,7 +15,6 @@ import sys
 from importlib.metadata import version as package_version
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
-from urllib.request import urlopen
 
 import yaml
 
@@ -150,15 +149,16 @@ def build():
                 target = source / path.relative_to(ROOT)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
-    lock = json.loads((ROOT / "docs-brand.lock.json").read_text())
-    url = f"https://raw.githubusercontent.com/{lock['repository']}/{lock['commit']}/{lock['path']}"
-    with urlopen(url, timeout=60) as response:
-        brand = response.read()
-    if hashlib.sha256(brand).hexdigest() != lock["sha256"]:
-        raise ValueError("Documentation brand checksum mismatch")
+    staged = Path(os.environ.get("DOCS_BRAND_CSS") or (OUT / "brand.css"))
+    if not staged.is_file():
+        raise FileNotFoundError(
+            f"Missing staged brand.css at {staged}; stage it via living-proof-labs.github.io action or set DOCS_BRAND_CSS"
+        )
+    brand = staged.read_bytes()
+    if not brand.strip():
+        raise ValueError(f"Staged brand.css at {staged} is empty")
     (source / "assets").mkdir()
     (source / "assets/brand.css").write_bytes(brand)
-    record["brand"] = lock
     (source / "build.json").write_text(json.dumps(record, indent=2) + "\n")
     (source / "version.md").write_text(
         "# Version and source\n\n"

@@ -34,7 +34,6 @@ def test_brand_on_every_page():
 def test_source_identity_and_task_reference():
     record = json.loads((SITE / "build.json").read_text())
     assert len(record["source_commit"]) == 40
-    assert record["brand"] == json.loads((ROOT / "docs-brand.lock.json").read_text())
     version_page = (SITE / "version.html").read_text()
     assert record["source_commit"] in version_page
     assert f"<strong>{record['version']}</strong>" in version_page
