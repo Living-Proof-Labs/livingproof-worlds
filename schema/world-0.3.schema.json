@@ -17,6 +17,7 @@
     "dimensions",
     "geometry",
     "places",
+    "boundaries",
     "tolerances",
     "provenance",
     "license",
@@ -66,6 +67,14 @@
       },
       "minItems": 3,
       "maxItems": 3
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
     },
     "interval": {
       "type": "array",
@@ -364,6 +373,47 @@
             }
           }
         ]
+      }
+    },
+    "boundaries": {
+      "description": "The closed region a trial is locked to, on the floor plane (z = 0) in the world frame. Edge i runs from vertices[i] to vertices[(i + 1) % n], counterclockwise seen from +z, so the region is on the left of every edge. Each edge is named and is either a wall (the inner face of a wall box) or a floor-edge (an open edge of the floor). An endpoint segment the world names, such as entrance and exit or a traversal's from and finish, has a floor-edge of the same name. A runner ends the trial when the robot's base position, projected on the floor, crosses an edge out of the region.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vertices",
+        "edges"
+      ],
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/vec2"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "kind"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "kind": {
+                "enum": [
+                  "wall",
+                  "floor-edge"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "tolerances": {

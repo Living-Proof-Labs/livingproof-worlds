@@ -21,6 +21,7 @@ import json
 import math
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 from jsonschema import Draft202012Validator
 
@@ -36,15 +37,172 @@ ROUTE = {STRAIGHT: "passage-centreline", "livingproof-world/0.2": "route-centrel
 REQUIRED_PLACES = {"entrance": "segment", "exit": "segment", "spawn-entrance": "pose"}
 
 
+# Released before boundaries existed. Released directories are immutable, so these worlds keep
+# validating without ``boundaries``: read from disk only with these exact world.json bytes, and
+# in memory (the rule tests) by id and content version. Any other world must declare them.
+RELEASED_WITHOUT_BOUNDARIES = {
+    ("hallway-corner", "0.1.0"): "8393881e8b38a090f51c3a424ca444623a901f642f75186cb4d41ac7482898f5",
+    ("hallway-corner", "0.2.0"): "f398f2705e630750f7b7ef3035ba4b5aed076de1f417165e58540e973150678e",
+    ("hallway-open", "0.1.0"): "d60bb8aa6a72c8403fb6674cc9d803962c1484bc3e163527988e8c57ccec775c",
+}
+BOUNDARY_SAMPLES = 8
+
+
+class BoundaryError(NamedTuple):
+    """One boundary problem: ``rule`` is a stable code and ``subject`` names what broke it."""
+
+    rule: str
+    subject: str
+
+    def __str__(self) -> str:
+        return f"INVALID boundaries: {self.rule} {self.subject}"
+
+
+def released_without_boundaries(world: dict, path: Path | None) -> bool:
+    """True for a released pre-boundary world; from disk, only with its exact released bytes."""
+    key = (world.get("id"), world.get("content_version"))
+    expected = RELEASED_WITHOUT_BOUNDARIES.get(key)
+    if expected is None or "boundaries" in world:
+        return False
+    return path is None or (path.is_file() and sha256(path) == expected)
+
+
+def boundary_edges(world: dict) -> list[tuple[str, str, tuple, tuple]]:
+    """(name, kind, start, end) for each edge: edge i runs from vertices[i] to vertices[i + 1]."""
+    vertices = [tuple(v) for v in world["boundaries"]["vertices"]]
+    n = len(vertices)
+    return [
+        (edge["name"], edge["kind"], vertices[i], vertices[(i + 1) % n])
+        for i, edge in enumerate(world["boundaries"]["edges"])
+    ]
+
+
+def _on_polygon(point, vertices) -> bool:
+    n = len(vertices)
+    p = (point[0], point[1])
+    return any(_nearest_on_leg(p, vertices[i], vertices[(i + 1) % n])[0] <= EPS for i in range(n))
+
+
+def _inside(point, vertices) -> bool:
+    """Strictly inside the polygon (even-odd rule); a point on an edge is not inside."""
+    if _on_polygon(point, vertices):
+        return False
+    inside = False
+    n = len(vertices)
+    for i in range(n):
+        (x0, y0), (x1, y1) = vertices[i], vertices[(i + 1) % n]
+        if (y0 > point[1]) != (y1 > point[1]):
+            x = x0 + (point[1] - y0) * (x1 - x0) / (y1 - y0)
+            if point[0] < x:
+                inside = not inside
+    return inside
+
+
+def _on_box_border(point, box, tol) -> bool:
+    (cx, cy, _), (sx, sy, _) = box["centre"], box["size"]
+    dx, dy = abs(point[0] - cx) - sx / 2, abs(point[1] - cy) - sy / 2
+    return dx <= tol and dy <= tol and (abs(dx) <= tol or abs(dy) <= tol)
+
+
+def _endpoint_segments(world: dict) -> set[str]:
+    """The endpoint segments a trial starts beside or finishes through."""
+    if world["format"] == "livingproof-world/0.3":
+        return {t[key] for t in world["traversals"] for key in ("from", "finish")}
+    return {"entrance", "exit"}
+
+
+def _samples(start, end) -> list[tuple[float, float]]:
+    return [
+        (
+            start[0] + (end[0] - start[0]) * k / BOUNDARY_SAMPLES,
+            start[1] + (end[1] - start[1]) * k / BOUNDARY_SAMPLES,
+        )
+        for k in range(BOUNDARY_SAMPLES + 1)
+    ]
+
+
+def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryError]:
+    if len(names) != len(vertices):
+        return [BoundaryError("edge-count", "edges")]
+    if len(names) != len(set(names)):
+        return [BoundaryError("duplicate-name", "edges")]
+    n = len(vertices)
+    if any(_dist(vertices[i], vertices[(i + 1) % n]) <= EPS for i in range(n)):
+        return [BoundaryError("zero-length-edge", "vertices")]
+    for i, j in itertools.combinations(range(n), 2):
+        if (j - i) % n in (1, n - 1):
+            continue
+        a, b = vertices[i], vertices[(i + 1) % n]
+        c, d = vertices[j], vertices[(j + 1) % n]
+        touching = min(_nearest_on_leg(a, c, d)[0], _nearest_on_leg(c, a, b)[0]) <= EPS
+        if _legs_cross(a, b, c, d) or touching:
+            return [BoundaryError("self-intersecting", f"{names[i]}/{names[j]}")]
+    area = sum(
+        vertices[i][0] * vertices[(i + 1) % n][1] - vertices[(i + 1) % n][0] * vertices[i][1]
+        for i in range(n)
+    )
+    if area <= EPS:
+        return [BoundaryError("not-counterclockwise", "vertices")]
+    return []
+
+
+def boundary_errors(world: dict) -> list[BoundaryError]:
+    """Check ``boundaries`` against the world's own geometry and places.
+
+    The edges close a simple counterclockwise polygon on the floor. A ``wall`` edge lies on
+    the footprint of the world's wall boxes along its whole length. A ``floor-edge`` lies on
+    the border of one floor box and, when it shares its name with a segment place, matches
+    that segment's two points. Every endpoint segment has a floor-edge of its own name,
+    every spawn pose is strictly inside, and every route vertex is inside or on the boundary.
+    """
+    boundary = world["boundaries"]
+    vertices = [tuple(v) for v in boundary["vertices"]]
+    errors = _polygon_errors([e["name"] for e in boundary["edges"]], vertices)
+    if errors:
+        return errors
+    tol = world["tolerances"]["distance_m"]
+    walls = [g for g in world["geometry"] if g["role"] == "wall"]
+    floors = [g for g in world["geometry"] if g["role"] == "floor"]
+    places = {p["name"]: p for p in world["places"]}
+    floor_edges = set()
+    for name, kind, start, end in boundary_edges(world):
+        samples = _samples(start, end)
+        if kind == "wall":
+            near = [min((_point_to_box(s, w) for w in walls), default=math.inf) for s in samples]
+            if max(near) > tol:
+                errors.append(BoundaryError("wall-edge-off-wall", name))
+            continue
+        floor_edges.add(name)
+        if not any(all(_on_box_border(s, f, tol) for s in samples) for f in floors):
+            errors.append(BoundaryError("floor-edge-off-floor", name))
+        segment = places.get(name)
+        if segment is not None and segment["type"] == "segment":
+            ends = sorted(tuple(pt[:2]) for pt in segment["points"])
+            if any(_dist(p, q) > tol for p, q in zip(ends, sorted([start, end]))):
+                errors.append(BoundaryError("floor-edge-off-segment", name))
+    for name in sorted(_endpoint_segments(world) - floor_edges):
+        errors.append(BoundaryError("missing-endpoint-edge", name))
+    for p in world["places"]:
+        if p["type"] == "pose" and not _inside(p["position"], vertices):
+            errors.append(BoundaryError("spawn-outside", p["name"]))
+        if p["type"] == "polyline" and not all(
+            _inside(pt, vertices) or _on_polygon(pt, vertices) for pt in p["points"]
+        ):
+            errors.append(BoundaryError("route-outside", p["name"]))
+    return errors
+
+
 def _label(error) -> str:
     return "/".join(str(p) for p in error.absolute_path) or "<root>"
 
 
-def schema_errors(world: dict, *, draft: bool = False) -> list[str]:
+def schema_errors(world: dict, *, draft: bool = False, legacy: bool = False) -> list[str]:
     schema = SCHEMA
     if world.get("format") == "livingproof-world/0.3":
         name = "world-0.3-draft.schema.json" if draft else "world-0.3.schema.json"
         schema = json.loads((ROOT / "schema" / name).read_text())
+    if legacy:
+        schema = {**schema, "required": [k for k in schema["required"] if k != "boundaries"]}
     validator = Draft202012Validator(schema)
     messages = []
     for error in sorted(validator.iter_errors(world), key=lambda e: list(e.absolute_path)):
@@ -353,7 +511,8 @@ def straight_hallway_errors(world: dict) -> list[str]:
 def validate(world: dict, path: Path | None = None, *, draft: bool = False) -> list[str]:
     if draft and path is not None:
         return ["INVALID draft: unpublished dependencies cannot enter the release catalog"]
-    errors = schema_errors(world, draft=draft)
+    legacy = released_without_boundaries(world, path)
+    errors = schema_errors(world, draft=draft, legacy=legacy)
     if (
         path is not None
         and not errors
@@ -363,6 +522,8 @@ def validate(world: dict, path: Path | None = None, *, draft: bool = False) -> l
     if errors:
         return errors
     errors = geometry_errors(world)
+    if not errors and not legacy:
+        errors = [str(e) for e in boundary_errors(world)]
     if path is not None:
         errors += provenance_errors(world, path.parent)
     return errors

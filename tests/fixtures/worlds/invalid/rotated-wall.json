@@ -29,6 +29,17 @@
     "wall_thickness": 0.15,
     "floor_thickness": 0.1
   },
+  "boundaries": {
+    "vertices": [[-3.0, -0.75], [0.75, -0.75], [0.75, 3.0], [-0.75, 3.0], [-0.75, 0.75], [-3.0, 0.75]],
+    "edges": [
+      {"name": "wall-outer-first", "kind": "wall"},
+      {"name": "wall-outer-second", "kind": "wall"},
+      {"name": "exit", "kind": "floor-edge"},
+      {"name": "wall-inner-second", "kind": "wall"},
+      {"name": "wall-inner-first", "kind": "wall"},
+      {"name": "entrance", "kind": "floor-edge"}
+    ]
+  },
   "tolerances": {
     "distance_m": 0.01,
     "angle_deg": 0.5

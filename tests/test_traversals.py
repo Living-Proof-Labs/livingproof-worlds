@@ -136,7 +136,8 @@ def test_non_adjacent_repeated_vertex(direction, offset):
     points = [[-3, 0, 0], [0, 0, 0], [-1, 0, 0], [offset, 0, 0], [0, 3, 0]]
     traversal = next(t for t in world["traversals"] if t["name"] == direction)
     place(world, traversal["route"])["points"] = points if direction == "forward" else points[::-1]
-    assert validate.schema_errors(world) == []
+    # GOOD is released content 0.2.0, which predates boundaries.
+    assert validate.schema_errors(world, legacy=True) == []
     assert "repeated point" in "\n".join(validate.validate(world))
 
 

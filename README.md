@@ -34,6 +34,8 @@ Equivalent geometry does not imply identical physics.
 | [`hallway-open`](worlds/hallway-open/0.1.0/world.json) | `0.1.0` | robot-capability-specs v1.3.0 `specs/worlds/hallways.md`, document revision 0.2.0 |
 | [`hallway-corner`](worlds/hallway-corner/0.1.0/world.json) | `0.1.0` | robot-capability-specs v2.2.2 `specs/worlds/README.md`, world contract revision 0.3.0 ("Any layout") |
 | [`hallway-corner`](worlds/hallway-corner/0.2.0/world.json) | `0.2.0` | robot-capability-specs v2.4.0 `specs/worlds/README.md`, world contract revision 0.4.0 (neutral endpoint traversals) |
+| [`hallway-corner`](worlds/hallway-corner/0.3.0/world.json) | `0.3.0` | as 0.2.0, plus declared [trial boundaries](#trial-boundaries) |
+| [`hallway-open`](worlds/hallway-open/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus declared [trial boundaries](#trial-boundaries) |
 
 Each world lives at `worlds/<id>/<content_version>/` as `world.json` plus a
 `release.json` manifest. `task test` checks three layers, without running a simulator:
@@ -78,12 +80,56 @@ The first world is an open hallway with a named entrance, exit and usable passag
 Both simulators will consume the same pinned release and check floor and wall
 collisions with a simple test object; no robot or controller is involved.
 
+## Trial boundaries
+
+Every world declares `boundaries`: the closed region on the floor that a trial is
+locked to (livingproof-verifier#73). A runner ends the trial as soon as the robot's base
+position, projected on the floor, crosses an edge out of the region, and names the end
+by that edge: a scenario's exit edge ends it as `mission-done`, any other edge as
+`left-world`. The region is declared explicitly. It is never derived from segment places,
+and no runner hard-codes it.
+
+```json
+"boundaries": {
+  "vertices": [[-3.0, -0.75], [3.0, -0.75], [3.0, 0.75], [-3.0, 0.75]],
+  "edges": [
+    {"name": "wall-right", "kind": "wall"},
+    {"name": "exit", "kind": "floor-edge"},
+    {"name": "wall-left", "kind": "wall"},
+    {"name": "entrance", "kind": "floor-edge"}
+  ]
+}
+```
+
+- `vertices` are `[x, y]` points in the world frame on the floor, `z = 0`. Edge `i` runs
+  from `vertices[i]` to `vertices[(i + 1) % n]`, counterclockwise seen from `+z`, so the
+  region is on the left of every edge. There is one edge per vertex, and the polygon is
+  simple: no repeated vertex and no edges that cross or touch except neighbours.
+- Each edge has a unique `name` and a `kind`. A `wall` edge lies on the footprint of the
+  world's wall boxes along its whole length: the inner face of a wall. A `floor-edge` is
+  an open edge of the floor and lies on the border of one floor box.
+- Each endpoint segment has a `floor-edge` of the same name that matches its two points:
+  `entrance` and `exit` in formats 0.1 and 0.2, and every traversal's `from` and `finish`
+  in format 0.3. The scenario's exit, a format 0.3 traversal's `finish`, is its exit edge.
+  Every other edge, the entrance included, is a `left-world` edge.
+- Every spawn pose is strictly inside the region. Every route vertex is inside it or on
+  its boundary.
+
+The schema requires `boundaries` in every format. The three directories released before
+boundaries existed (`hallway-open` 0.1.0 and `hallway-corner` 0.1.0 and 0.2.0) are
+immutable, so the validator accepts them without `boundaries` only with their exact
+released `world.json` bytes (`RELEASED_WITHOUT_BOUNDARIES` in
+[tools/validate.py](tools/validate.py)). Their bounded successors are `hallway-open` 0.2.0
+and `hallway-corner` 0.3.0, with geometry, places and traversals unchanged. A runner
+treats a world with no `boundaries` as untrusted, so its trial is INCONCLUSIVE.
+
 ## Add a world
 
 1. Make sure a spec in robot-capability-specs defines the world, then pin its tag
    and commit in `specification`.
 2. Create `worlds/<id>/<content_version>/world.json` that validates against
-   the schema for its declared format (see above). Only add schema
+   the schema for its declared format (see above), including its
+   [trial boundaries](#trial-boundaries). Only add schema
    features that the spec needs; anything else must stay `UNSUPPORTED`.
 3. Write `notes.md` beside it with the hand-written sections `## Purpose`,
    `## Changelog` and `## Simulator support` for formats 0.1/0.2. For format 0.3,

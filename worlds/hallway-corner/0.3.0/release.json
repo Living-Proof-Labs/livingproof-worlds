@@ -1,0 +1,15 @@
+{
+  "id": "hallway-corner",
+  "content_version": "0.3.0",
+  "files": {
+    "README.md": "fff0b9c7c505a373ebf58d753844492e49d1f846f0975b7cba6c0a74448b3013",
+    "forward-auto.svg": "41faa8e66422d33e2dd5db6ca91577deb50bfb1d48946bd10a0c35331ce5a84e",
+    "forward-dark.svg": "d9f2b7061c84cda9dee85f196790b3b2f23590e8f8f3e5c06d12b9b087c54153",
+    "forward-light.svg": "b1a504c400d4fe58171415ee57188449e231f1d73a5edcc7aa1299f0e43a3d28",
+    "notes.md": "6d5a21b7261185c647fe74afa3a045a77c0378f1c815f1f6b1008fefc0dcfa83",
+    "reverse-auto.svg": "fef140746e8abb6759338f60c08c56c4fe8f67cd983b388b84b287609226c237",
+    "reverse-dark.svg": "b5017666639eb07f92f867948f7708966c0c40b77ba807c90b4c7470f1d2136f",
+    "reverse-light.svg": "2a70b03a85d744368b4dc8f04b29e004bfcf5245184fb72eedf6a69cbae123a7",
+    "world.json": "5691d2dfb1ea2e5ba7e6f35cfbbb53754cd35f43fa7112bcaf2fd23e656f655f"
+  }
+}
