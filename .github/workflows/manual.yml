@@ -68,7 +68,7 @@ jobs:
           echo "LOCAL_GID=$(id -g)" >> "$GITHUB_ENV"
       - run: task setup
       - name: Stage shared docs theme
-        uses: Living-Proof-Labs/living-proof-labs.github.io@d942a5584df569dfb89e616a67ed9e32c36b64ae # v1.2.0
+        uses: Living-Proof-Labs/living-proof-labs.github.io@bbfcca6a52dc90ec06253f831a5a8f9e91bfba40 # v1.2.3
         with:
           destination: artifacts/manual/brand.css
       - run: task manual:verify
