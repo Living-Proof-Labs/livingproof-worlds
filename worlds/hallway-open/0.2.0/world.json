@@ -7,10 +7,10 @@
   "specification": {
     "repository": "Living-Proof-Labs/robot-capability-specs",
     "path": "specs/worlds/hallways.md",
-    "tag": "v1.3.0",
-    "commit": "ad53368c11b322b787f6b71023bbe87dec839c0b",
-    "document_revision": "0.2.0",
-    "world_contract_revision": "0.2.0"
+    "tag": "v4.1.0",
+    "commit": "65962aaeae90b74f0857023ac19ef2696f529b18",
+    "document_revision": "0.3.0",
+    "world_contract_revision": "0.5.0"
   },
   "units": "m",
   "frame": {

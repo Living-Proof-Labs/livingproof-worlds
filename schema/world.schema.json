@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "required": ["format", "id", "content_version", "title", "description", "specification", "units", "frame", "dimensions", "geometry", "places", "boundaries", "tolerances", "provenance", "license"],
   "allOf": [
+    {"if": {"required": ["boundaries"]}, "then": {"properties": {"specification": {"properties": {"world_contract_revision": {"const": "0.5.0"}}}}}},
     {"if": {"required": ["format"], "properties": {"format": {"const": "livingproof-world/0.1"}}}, "then": {"properties": {"dimensions": {"required": ["length", "exterior_width"]}}}},
     {"if": {"required": ["format"], "properties": {"format": {"const": "livingproof-world/0.2"}}}, "then": {"properties": {"dimensions": {"not": {"anyOf": [{"required": ["length"]}, {"required": ["exterior_width"]}]}}, "frame": {"properties": {"axes": {"properties": {"z": {"const": "up"}}}, "pose": {"const": "position (x, y, z) plus yaw in degrees, positive about +z"}}}}}}
   ],

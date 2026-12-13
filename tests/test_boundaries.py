@@ -216,6 +216,104 @@ def test_boundaries_add_nothing_else_to_the_released_content(path):
     released = {OPEN: LEGACY_OPEN, CORNER: CORNER.parents[1] / "0.2.0" / "world.json"}[path]
     new, old = load(path), load(released)
     for world in (new, old):
-        for key in ("content_version", "description", "boundaries"):
+        for key in ("content_version", "description", "boundaries", "specification"):
             world.pop(key, None)
     assert new == old
+
+
+@pytest.mark.parametrize(
+    "path, schema",
+    [
+        (OPEN, "world.schema.json"),
+        (CORNER, "world-0.3.schema.json"),
+        (CORNER, "world-0.3-draft.schema.json"),
+    ],
+)
+@pytest.mark.parametrize("old_contract", ["0.2.0", "0.4.0"])
+def test_a_world_with_boundaries_must_pin_world_contract_0_5_0(path, schema, old_contract):
+    world = load(path)
+    if "draft" in schema:
+        spec = world["specification"]
+        del spec["tag"], spec["commit"]
+        spec["status"] = "unreleased"
+    assert schema_errors(world, schema) == []
+    world["specification"]["world_contract_revision"] = old_contract
+    errors = schema_errors(world, schema)
+    assert ("const", ["specification", "world_contract_revision"]) in [
+        (e.validator, list(e.absolute_path)) for e in errors
+    ]
+
+
+def _wall_errors(world):
+    return [e.subject for e in validate.boundary_errors(world) if e.rule == "wall-edge-off-wall"]
+
+
+@pytest.mark.parametrize(
+    ("opening", "refused"),
+    [
+        ((-1.95, -1.64), True),  # 0.31 m, between the nine points the old check sampled
+        ((-0.3, 0.01), True),
+        ((-2.8, -2.49), True),  # next to the start of the edge
+        ((0.4, 0.71), True),  # next to the end
+        ((-1.0, -0.979), True),  # just over twice the tolerance
+        ((-1.0, -1.0), False),  # boxes that touch
+        ((-1.0, -0.981), False),  # less than twice the tolerance
+        ((-1.0, -1.2), False),  # boxes that overlap
+    ],
+)
+def test_a_wall_edge_with_an_opening_in_its_wall_is_refused_wherever_it_is(
+    corner_world, opening, refused
+):
+    # wall-outer-first lies along y = -0.75 from x = -3 to 0.75, on a box spanning x -3 to 0.9.
+    start, end = opening
+    box = next(g for g in corner_world["geometry"] if g["name"] == "wall-outer-first")
+    left = {**box, "name": "wall-outer-first-a", "centre": [(-3 + start) / 2, *box["centre"][1:]]}
+    left["size"] = [start + 3, *box["size"][1:]]
+    right = {**box, "name": "wall-outer-first-b", "centre": [(end + 0.9) / 2, *box["centre"][1:]]}
+    right["size"] = [0.9 - end, *box["size"][1:]]
+    corner_world["geometry"] = [g for g in corner_world["geometry"] if g is not box] + [left, right]
+    assert _wall_errors(corner_world) == (["wall-outer-first"] if refused else [])
+
+
+def test_a_wall_box_that_stops_short_of_the_end_of_its_edge_is_refused(open_world):
+    box = next(g for g in open_world["geometry"] if g["role"] == "wall" and g["centre"][1] < 0)
+    box["size"][0] -= 0.4
+    box["centre"][0] -= 0.2  # flush with the entrance end, 0.4 m short of the exit end
+    assert _wall_errors(open_world) == ["wall-right"]
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "refused"),
+    [
+        ((2.982, -0.9), (3, -0.882), True),  # the middle is within tolerance of both sides
+        ((2.98, -0.9), (3, -0.88), True),
+        ((2.5, -0.9), (3, -0.4), True),
+        ((3.011, -0.75), (3, 0.75), True),  # one end just past the tolerance
+        ((3, -0.9), (3, 0.75), False),  # along one side, out to the corner
+        ((3.009, -0.75), (2.991, 0.75), False),  # both ends within tolerance of x = 3
+    ],
+)
+def test_a_floor_edge_that_cuts_a_corner_of_its_floor_box_is_refused(
+    open_world, start, end, refused
+):
+    # The floor box spans x -3..3, y -0.9..0.9; the exit is moved to run from one side toward
+    # the next, near the corner at (3, -0.9).
+    open_world["boundaries"]["vertices"][1] = list(start)
+    open_world["boundaries"]["vertices"][2] = list(end)
+    errors = [
+        e.subject for e in validate.boundary_errors(open_world) if e.rule == "floor-edge-off-floor"
+    ]
+    assert errors == (["exit"] if refused else [])
+
+
+def test_a_floor_edge_spanning_two_abutting_floor_boxes_is_refused(open_world):
+    # Two boxes meeting along y = 0: the exit (x = 3, y -0.75..0.75) lies along both of them,
+    # but along no single one, and the contract asks for one floor box.
+    floor = next(g for g in open_world["geometry"] if g["role"] == "floor")
+    low = {**floor, "name": "floor-low", "centre": [0.0, -0.45, floor["centre"][2]]}
+    low["size"] = [6.0, 0.9, floor["size"][2]]
+    high = {**floor, "name": "floor-high", "centre": [0.0, 0.45, floor["centre"][2]]}
+    high["size"] = [6.0, 0.9, floor["size"][2]]
+    open_world["geometry"] = [g for g in open_world["geometry"] if g is not floor] + [low, high]
+    errors = [e for e in validate.boundary_errors(open_world) if e.rule == "floor-edge-off-floor"]
+    assert BoundaryError("floor-edge-off-floor", "exit") in errors

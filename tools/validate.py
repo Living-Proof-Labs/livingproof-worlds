@@ -48,7 +48,8 @@ RELEASED_WITHOUT_BOUNDARIES = {
     ("hallway-corner", "0.2.0"): "f398f2705e630750f7b7ef3035ba4b5aed076de1f417165e58540e973150678e",
     ("hallway-open", "0.1.0"): "d60bb8aa6a72c8403fb6674cc9d803962c1484bc3e163527988e8c57ccec775c",
 }
-BOUNDARY_SAMPLES = 8
+# A wall edge may leave a gap of this many metres between wall boxes (rounding), no more.
+COVERAGE_GAP_M = 1e-6
 
 
 class BoundaryError(NamedTuple):
@@ -114,14 +115,69 @@ def _endpoint_segments(world: dict) -> set[str]:
     return {"entrance", "exit"}
 
 
-def _samples(start, end) -> list[tuple[float, float]]:
-    return [
-        (
-            start[0] + (end[0] - start[0]) * k / BOUNDARY_SAMPLES,
-            start[1] + (end[1] - start[1]) * k / BOUNDARY_SAMPLES,
-        )
-        for k in range(BOUNDARY_SAMPLES + 1)
-    ]
+def _near_interval(a, b, box, tol) -> tuple[float, float] | None:
+    """The part [t0, t1] of edge a-b within tol of box, or None.
+
+    The distance along an edge to a box is convex, so the nearest point is found by a ternary
+    search and each end of the interval by a bisection. This is the same search the
+    robot-capability-specs world checker (tooling/world-layout.mjs) runs, step for step.
+    """
+
+    def distance(t):
+        return _point_to_box((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), box)
+
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if distance(m1) <= distance(m2):
+            hi = m2
+        else:
+            lo = m1
+    best = (lo + hi) / 2
+    if distance(best) > tol:
+        return None
+
+    def edge_end(inside, outside):
+        if distance(outside) <= tol:
+            return outside
+        i, o = inside, outside
+        for _ in range(100):
+            mid = (i + o) / 2
+            if distance(mid) <= tol:
+                i = mid
+            else:
+                o = mid
+        return i
+
+    return edge_end(best, 0.0), edge_end(best, 1.0)
+
+
+def _walls_cover(a, b, walls, tol) -> bool:
+    """True when the wall boxes cover edge a-b end to end: no opening wider than 2 * tol."""
+    gap = COVERAGE_GAP_M / _dist(a, b)
+    spans = sorted(s for s in (_near_interval(a, b, w, tol) for w in walls) if s)
+    reached = 0.0
+    for t0, t1 in spans:
+        if t0 > reached + gap:
+            return False
+        reached = max(reached, t1)
+    return reached >= 1 - gap
+
+
+def _on_one_side(a, b, box, tol) -> bool:
+    """Both ends of a-b on the box border and within tol of the same side line.
+
+    The band around one side is convex, so the whole edge then lies along that side. An edge
+    that cuts a corner (one end on each of two sides) is refused however short the cut is.
+    """
+    if not (_on_box_border(a, box, tol) and _on_box_border(b, box, tol)):
+        return False
+    return any(
+        abs(a[k] - (box["centre"][k] + s * box["size"][k] / 2)) <= tol
+        and abs(b[k] - (box["centre"][k] + s * box["size"][k] / 2)) <= tol
+        for k in (0, 1)
+        for s in (1, -1)
+    )
 
 
 def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryError]:
@@ -153,8 +209,10 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
     """Check ``boundaries`` against the world's own geometry and places.
 
     The edges close a simple counterclockwise polygon on the floor. A ``wall`` edge lies on
-    the footprint of the world's wall boxes along its whole length. A ``floor-edge`` lies on
-    the border of one floor box and, when it shares its name with a segment place, matches
+    the footprint of the world's wall boxes along its whole length, end to end: an opening wider
+    than twice the distance tolerance anywhere along it is refused. A ``floor-edge`` lies along
+    one side of one floor box (both ends within the tolerance of the same side, so an edge that
+    cuts a corner, or spans two abutting boxes, is refused) and, when it shares its name with a segment place, matches
     that segment's two points. Every endpoint segment has a floor-edge of its own name,
     every spawn pose is strictly inside, and every route vertex is inside or on the boundary.
     """
@@ -169,14 +227,12 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
     places = {p["name"]: p for p in world["places"]}
     floor_edges = set()
     for name, kind, start, end in boundary_edges(world):
-        samples = _samples(start, end)
         if kind == "wall":
-            near = [min((_point_to_box(s, w) for w in walls), default=math.inf) for s in samples]
-            if max(near) > tol:
+            if not _walls_cover(start, end, walls, tol):
                 errors.append(BoundaryError("wall-edge-off-wall", name))
             continue
         floor_edges.add(name)
-        if not any(all(_on_box_border(s, f, tol) for s in samples) for f in floors):
+        if not any(_on_one_side(start, end, f, tol) for f in floors):
             errors.append(BoundaryError("floor-edge-off-floor", name))
         segment = places.get(name)
         if segment is not None and segment["type"] == "segment":

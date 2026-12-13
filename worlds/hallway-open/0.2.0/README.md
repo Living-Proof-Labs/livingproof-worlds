@@ -19,8 +19,8 @@ Stories that use it (robot-capability-specs v1.3.0):
 4. A reviewer inspects retained hallway results from both engines.
 5. A consumer meets an unsupported hallway feature.
 
-Specification: [Living-Proof-Labs/robot-capability-specs v1.3.0](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/v1.3.0/specs/worlds/hallways.md) (document revision
-0.2.0, world contract revision 0.2.0, commit `ad53368c11b322b787f6b71023bbe87dec839c0b`).
+Specification: [Living-Proof-Labs/robot-capability-specs v4.1.0](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/v4.1.0/specs/worlds/hallways.md) (document revision
+0.3.0, world contract revision 0.5.0, commit `65962aaeae90b74f0857023ac19ef2696f529b18`).
 
 ## Diagram
 

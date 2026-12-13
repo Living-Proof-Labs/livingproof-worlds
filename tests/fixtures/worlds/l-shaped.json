@@ -10,7 +10,7 @@
     "tag": "v0.0.0",
     "commit": "0000000000000000000000000000000000000000",
     "document_revision": "0.3.0",
-    "world_contract_revision": "0.3.0"
+    "world_contract_revision": "0.5.0"
   },
   "units": "m",
   "frame": {

@@ -34,8 +34,8 @@ Equivalent geometry does not imply identical physics.
 | [`hallway-open`](worlds/hallway-open/0.1.0/world.json) | `0.1.0` | robot-capability-specs v1.3.0 `specs/worlds/hallways.md`, document revision 0.2.0 |
 | [`hallway-corner`](worlds/hallway-corner/0.1.0/world.json) | `0.1.0` | robot-capability-specs v2.2.2 `specs/worlds/README.md`, world contract revision 0.3.0 ("Any layout") |
 | [`hallway-corner`](worlds/hallway-corner/0.2.0/world.json) | `0.2.0` | robot-capability-specs v2.4.0 `specs/worlds/README.md`, world contract revision 0.4.0 (neutral endpoint traversals) |
-| [`hallway-corner`](worlds/hallway-corner/0.3.0/world.json) | `0.3.0` | as 0.2.0, plus declared [trial boundaries](#trial-boundaries) |
-| [`hallway-open`](worlds/hallway-open/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus declared [trial boundaries](#trial-boundaries) |
+| [`hallway-corner`](worlds/hallway-corner/0.3.0/world.json) | `0.3.0` | as 0.2.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/README.md`, world contract revision 0.5.0 |
+| [`hallway-open`](worlds/hallway-open/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/hallways.md`, world contract revision 0.5.0 |
 
 Each world lives at `worlds/<id>/<content_version>/` as `world.json` plus a
 `release.json` manifest. `task test` checks three layers, without running a simulator:
@@ -88,8 +88,12 @@ position, projected on the floor, crosses an edge out of the region, and names t
 by that edge: a scenario's exit edge ends it as `mission-done`, any other edge as
 `left-world`. The region is declared explicitly. It is never derived from segment places,
 and no runner hard-codes it.
-The requirement is robot-capability-specs world contract revision 0.5.0
-([robot-capability-specs#184](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/184)).
+The requirement is robot-capability-specs world contract revision 0.5.0, released in
+[robot-capability-specs v4.1.0](https://github.com/Living-Proof-Labs/robot-capability-specs/releases/tag/v4.1.0)
+([#184](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/184)). The two bounded
+worlds pin that tag, and the schemas refuse a world with `boundaries` that pins an older contract.
+A wall edge must lie on the wall boxes end to end, and a floor edge along one side of one floor
+box; the validator applies the same rules as the specs checker.
 
 ```json
 "boundaries": {

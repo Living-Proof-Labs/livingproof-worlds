@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Living-Proof-Labs/livingproof-worlds/schema/world-0.3-draft.schema.json",
   "title": "Living Proof Labs world, format livingproof-world/0.3 (unreleased authoring only)",
-  "description": "Neutral endpoint traversals implementing world contract 0.4.0.",
+  "description": "Neutral endpoint traversals implementing world contract 0.4.0, and 0.5.0 when the world declares trial boundaries.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,6 +24,24 @@
     "traversals"
   ],
   "allOf": [
+    {
+      "if": {
+        "required": [
+          "boundaries"
+        ]
+      },
+      "then": {
+        "properties": {
+          "specification": {
+            "properties": {
+              "world_contract_revision": {
+                "const": "0.5.0"
+              }
+            }
+          }
+        }
+      }
+    },
     {
       "properties": {
         "dimensions": {
@@ -131,10 +149,16 @@
           "type": "string"
         },
         "document_revision": {
-          "const": "0.4.0"
+          "enum": [
+            "0.4.0",
+            "0.5.0"
+          ]
         },
         "world_contract_revision": {
-          "const": "0.4.0"
+          "enum": [
+            "0.4.0",
+            "0.5.0"
+          ]
         },
         "status": {
           "const": "unreleased"

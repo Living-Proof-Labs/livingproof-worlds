@@ -22,9 +22,9 @@ matching start, route and finish together. No scenarios are created or renamed.
 
 ## Dependency and migration
 
-Format 0.3 and content 0.2.0 use specs contract 0.4.0 / layout 0.2,
-published in [robot-capability-specs v2.4.0](https://github.com/Living-Proof-Labs/robot-capability-specs/releases/tag/v2.4.0).
-The tag resolves to `9723f8ba450921068739f72b8ad868f2c544df98`.
+Format 0.3 and content 0.3.0 use specs contract 0.5.0 (trial boundaries; layout 0.2),
+published in [robot-capability-specs v4.1.0](https://github.com/Living-Proof-Labs/robot-capability-specs/releases/tag/v4.1.0).
+The tag resolves to `65962aaeae90b74f0857023ac19ef2696f529b18`.
 World content and specs releases are separate; select a published worlds catalog
 release containing this content revision.
 Checksums for every content file are recorded in [release.json](release.json).
