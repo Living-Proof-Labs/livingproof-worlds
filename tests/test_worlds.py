@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import validate
 
 WORLD_PATH = ROOT / "worlds" / "hallway-open" / "0.1.0" / "world.json"
+# The provenance tests edit a copy, so they use a world that declares boundaries.
+BOUNDED_PATH = ROOT / "worlds" / "hallway-open" / "0.2.0" / "world.json"
 SPEC = ROOT / "tests" / "fixtures" / "robot-capability-specs-v1.3.0-hallways.md"
 SPEC_SHA256 = "f495782baa945483e4b07feada060f6db706cde7f704bd271fffc293636e0e8f"
 
@@ -37,7 +39,9 @@ def test_every_world_validates():
     assert validate.world_files() == [
         corner,
         ROOT / "worlds/hallway-corner/0.2.0/world.json",
+        ROOT / "worlds/hallway-corner/0.3.0/world.json",
         WORLD_PATH,
+        BOUNDED_PATH,
     ]
     assert validate.main() == 0
 
@@ -161,9 +165,10 @@ def test_geometry_inconsistent_with_dimensions_is_rejected(world):
     assert "INVALID spawn-entrance: spawn outside passage" in validate.validate(bad)
 
 
-def test_world_must_live_at_its_versioned_path(world, tmp_path):
-    wrong = tmp_path / "hallway-open" / "0.2.0" / "world.json"
-    assert any("must live at" in e for e in validate.validate(world, wrong))
+def test_world_must_live_at_its_versioned_path(tmp_path):
+    wrong = tmp_path / "hallway-open" / "0.9.0" / "world.json"
+    bounded = json.loads(BOUNDED_PATH.read_text())
+    assert any("must live at" in e for e in validate.validate(bounded, wrong))
 
 
 def test_overlapping_walls_are_rejected(world):
@@ -194,8 +199,8 @@ def test_entrance_and_exit_must_be_at_open_ends(world):
 
 @pytest.fixture
 def release(tmp_path):
-    directory = tmp_path / "hallway-open" / "0.1.0"
-    shutil.copytree(WORLD_PATH.parent, directory)
+    directory = tmp_path / "hallway-open" / "0.2.0"
+    shutil.copytree(BOUNDED_PATH.parent, directory)
     return directory
 
 
@@ -212,14 +217,14 @@ def errors_for(directory):
 
 def test_release_manifest_checksum_is_recomputed(release):
     manifest = json.loads((release / "release.json").read_text())
-    assert manifest["id"] == "hallway-open" and manifest["content_version"] == "0.1.0"
+    assert manifest["id"] == "hallway-open" and manifest["content_version"] == "0.2.0"
     assert manifest["files"]["world.json"] == validate.sha256(release / "world.json")
     assert errors_for(release) == []
 
 
 def test_missing_manifest_is_rejected(release):
     (release / "release.json").unlink()
-    assert errors_for(release) == ["INVALID 0.1.0: missing release.json"]
+    assert errors_for(release) == ["INVALID 0.2.0: missing release.json"]
 
 
 def test_changed_content_fails_checksum(release):

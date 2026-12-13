@@ -5,13 +5,15 @@
   "description": "Engine-neutral static world. Every object is closed: unknown fields, geometry types and place types are rejected, never ignored. livingproof-world/0.1 is a straight hallway along x and declares length and exterior_width. livingproof-world/0.2 is any layout of axis-aligned box floors and walls, with named places and a route polyline named route-centreline (robot-capability-specs world contract 0.3.0, section Any layout); it declares neither length nor exterior_width.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "id", "content_version", "title", "description", "specification", "units", "frame", "dimensions", "geometry", "places", "tolerances", "provenance", "license"],
+  "required": ["format", "id", "content_version", "title", "description", "specification", "units", "frame", "dimensions", "geometry", "places", "boundaries", "tolerances", "provenance", "license"],
   "allOf": [
+    {"if": {"required": ["boundaries"]}, "then": {"properties": {"specification": {"properties": {"world_contract_revision": {"const": "0.5.0"}}}}}},
     {"if": {"required": ["format"], "properties": {"format": {"const": "livingproof-world/0.1"}}}, "then": {"properties": {"dimensions": {"required": ["length", "exterior_width"]}}}},
     {"if": {"required": ["format"], "properties": {"format": {"const": "livingproof-world/0.2"}}}, "then": {"properties": {"dimensions": {"not": {"anyOf": [{"required": ["length"]}, {"required": ["exterior_width"]}]}}, "frame": {"properties": {"axes": {"properties": {"z": {"const": "up"}}}, "pose": {"const": "position (x, y, z) plus yaw in degrees, positive about +z"}}}}}}
   ],
   "$defs": {
     "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "vec2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
     "interval": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
     "positive": {"type": "number", "exclusiveMinimum": 0},
     "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}
@@ -86,6 +88,20 @@
           {"additionalProperties": false, "required": ["points"], "properties": {"name": {"$ref": "#/$defs/name"}, "type": {"const": "polyline"}, "points": {"type": "array", "items": {"$ref": "#/$defs/vec3"}, "minItems": 2}}},
           {"additionalProperties": false, "required": ["position", "yaw_deg"], "properties": {"name": {"$ref": "#/$defs/name"}, "type": {"const": "pose"}, "position": {"$ref": "#/$defs/vec3"}, "yaw_deg": {"type": "number"}}}
         ]
+      }
+    },
+    "boundaries": {
+      "description": "The closed region a trial is locked to, on the floor plane (z = 0) in the world frame. Edge i runs from vertices[i] to vertices[(i + 1) % n], counterclockwise seen from +z, so the region is on the left of every edge. Each edge is named and is either a wall (the inner face of a wall box) or a floor-edge (an open edge of the floor). An endpoint segment the world names, such as entrance and exit or a traversal's from and finish, has a floor-edge of the same name. A runner ends the trial when the robot's base position, projected on the floor, crosses an edge out of the region.",
+      "type": "object", "additionalProperties": false, "required": ["vertices", "edges"],
+      "properties": {
+        "vertices": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/vec2"}},
+        "edges": {
+          "type": "array", "minItems": 3,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "kind"],
+            "properties": {"name": {"$ref": "#/$defs/name"}, "kind": {"enum": ["wall", "floor-edge"]}}
+          }
+        }
       }
     },
     "tolerances": {

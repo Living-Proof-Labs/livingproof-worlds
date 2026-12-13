@@ -24,6 +24,15 @@ contain simulator evidence; this manual does not reproduce or certify those runs
 Current manual, organization-home and source-directory links are navigation
 exceptions only; executable dependencies and shared guidance remain pinned.
 
+## Trial boundaries
+
+Every world declares `boundaries`, the floor region a trial is locked to: named wall
+and floor edges, one of which is the scenario's exit. See
+[trial boundaries](../README.md#trial-boundaries). The bounded worlds are the
+[open hallway 0.2.0](../worlds/hallway-open/0.2.0/README.md) and the
+[corner hallway 0.3.0](../worlds/hallway-corner/0.3.0/README.md). Directories released
+before boundaries existed stay byte-identical.
+
 ## Contribute, help and license
 
 Follow the repository [agent instructions](../AGENTS.md) and
