@@ -11,6 +11,9 @@ the entrance to the exit that stays at least half the clear width from every
 wall, and ``spawn-entrance`` on the route facing along it. A
 ``livingproof-world/0.1`` world is also a straight hallway along x, with the
 stricter checks that held before 0.2 existed.
+
+Every world also declares ``boundaries`` (specs world contract 0.5.0): the floor region a
+trial is locked to. ``boundary_errors`` checks it against the world's geometry and places.
 """
 
 from __future__ import annotations

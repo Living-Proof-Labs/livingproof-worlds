@@ -88,6 +88,8 @@ position, projected on the floor, crosses an edge out of the region, and names t
 by that edge: a scenario's exit edge ends it as `mission-done`, any other edge as
 `left-world`. The region is declared explicitly. It is never derived from segment places,
 and no runner hard-codes it.
+The requirement is robot-capability-specs world contract revision 0.5.0
+([robot-capability-specs#184](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/184)).
 
 ```json
 "boundaries": {
