@@ -317,3 +317,31 @@ def test_a_floor_edge_spanning_two_abutting_floor_boxes_is_refused(open_world):
     open_world["geometry"] = [g for g in open_world["geometry"] if g is not floor] + [low, high]
     errors = [e for e in validate.boundary_errors(open_world) if e.rule == "floor-edge-off-floor"]
     assert BoundaryError("floor-edge-off-floor", "exit") in errors
+
+
+@pytest.mark.parametrize("schema", ["world-0.3.schema.json", "world-0.3-draft.schema.json"])
+@pytest.mark.parametrize(
+    ("document", "contract", "refused"),
+    [
+        ("0.4.0", "0.5.0", True),
+        ("0.5.0", "0.4.0", True),
+        ("0.5.0", "0.5.0", False),
+    ],
+)
+def test_the_document_and_contract_revisions_of_a_format_0_3_world_move_together(
+    corner_world, schema, document, contract, refused
+):
+    spec = corner_world["specification"]
+    if "draft" in schema:
+        del spec["tag"], spec["commit"]
+        spec["status"] = "unreleased"
+    spec["document_revision"], spec["world_contract_revision"] = document, contract
+    found = [(e.validator, list(e.absolute_path)) for e in schema_errors(corner_world, schema)]
+    assert (("anyOf", ["specification"]) in found) is refused
+
+
+def test_the_released_corner_0_2_0_with_revisions_0_4_0_still_validates():
+    path = CORNER.parents[1] / "0.2.0" / "world.json"
+    released = load(path)
+    assert released["specification"]["document_revision"] == "0.4.0"
+    assert validate.validate(released, path) == []

@@ -163,7 +163,30 @@
         "status": {
           "const": "unreleased"
         }
-      }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "document_revision": {
+              "const": "0.4.0"
+            },
+            "world_contract_revision": {
+              "const": "0.4.0"
+            }
+          }
+        },
+        {
+          "properties": {
+            "document_revision": {
+              "const": "0.5.0"
+            },
+            "world_contract_revision": {
+              "const": "0.5.0"
+            }
+          }
+        }
+      ],
+      "$comment": "The document revision and the world contract revision move together: 0.4.0 with 0.4.0, 0.5.0 with 0.5.0."
     },
     "units": {
       "const": "m"
