@@ -241,7 +241,7 @@ def test_pages_artifact_readback_checks_both_runtime_routes_with_bounded_retries
     }
     steps = deploy["steps"]
     assert steps[-1]["name"] == "Deploy verified manual"
-    assert steps[-5]["name"] == "Require matching ID and name readback of the exact tar"
+    assert steps[-4]["name"] == "Require matching ID and name readback of the exact tar"
     upload = next(step for step in steps if step.get("id") == "pages-artifact")
     assert steps[-1]["uses"].startswith("actions/deploy-pages@")
     assert _step("verify", "deploy", "Require a valid Pages artifact ID") in steps
@@ -259,7 +259,7 @@ def test_pages_artifact_readback_checks_both_runtime_routes_with_bounded_retries
             assert set(step["with"]) == {selector, "path"}
             assert step["with"][selector] == expected
         assert first["with"]["path"] != retry["with"]["path"]
-        source = steps[-5]["env"][f"{route.upper()}_READBACK"]
+        source = steps[-4]["env"][f"{route.upper()}_READBACK"]
         assert f"steps.pages-{route}-first.outcome == 'success'" in source
         assert f"steps.pages-{route}-retry.outputs.download-path" in source
 
