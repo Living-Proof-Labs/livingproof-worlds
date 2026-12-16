@@ -152,6 +152,27 @@ treats a world with no `boundaries` as untrusted, so its trial is INCONCLUSIVE.
 
 Never edit a released version directory. Change a world by adding a new version.
 
+## Read worlds from the installed package
+
+The wheel and source archive carry every `worlds/<id>/<version>/` directory byte for byte.
+They are copied from this catalog when the package is built, so there is no second copy to
+edit, and `tests/test_package.py` fails if any byte differs. A consumer reads a world by id
+and version, offline, without a checkout:
+
+```python
+import livingproof_worlds as worlds
+
+document = worlds.load_world("hallway-open", "0.2.0")  # parsed world.json
+raw = worlds.world_bytes("hallway-open", "0.2.0")  # exact bytes
+digest = worlds.world_sha256("hallway-open", "0.2.0")  # same as sha256sum world.json
+worlds.available_worlds()  # every (id, version)
+```
+
+An id or version that is not in the catalog, or is not a plain name, raises
+`UnknownWorldError` before anything is read. The package version is the release tag.
+It is not on PyPI yet: publishing it needs a PyPI project and trusted publisher, which
+are not set up.
+
 ## Development
 
 With Git, Docker Compose v2 and Task 3.54.0 installed: `task setup`, then
