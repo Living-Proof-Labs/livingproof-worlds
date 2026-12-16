@@ -53,12 +53,18 @@ def test_workflow_uses_one_read_only_build_before_writer_and_not_after():
     assert jobs["manual"]["permissions"] == {"contents": "read"}
     # Release-first (#57): verify gates the release; manual-release builds after it.
     assert set(jobs["release"]["needs"]) == {"verify"}
-    assert set(jobs["deploy"]["needs"]) == {"version", "manual", "manual-release", "release"}
-    assert "with" not in jobs["release"]
+    assert set(jobs["deploy"]["needs"]) == {
+        "version",
+        "manual",
+        "manual-release",
+        "release",
+        "publish",
+    }
+    assert jobs["release"]["with"] == {"draft-release": "true"}
     assert "github.event_name == 'push'" in jobs["release"]["if"]
-    assert jobs["manual-release"]["needs"] == "release"
+    assert set(jobs["manual-release"]["needs"]) == {"release", "publish"}
     assert jobs["manual-release"]["with"]["version"] == "${{ needs.release.outputs.version }}"
-    assert "needs.release.outputs.published == 'true'" in jobs["deploy"]["if"]
+    assert "needs.publish.result == 'success'" in jobs["deploy"]["if"]
     assert "needs.release.result == 'success'" in jobs["deploy"]["if"]
     assert "github.event_name == 'workflow_dispatch'" in jobs["deploy"]["if"]
     assert "needs.release.result == 'skipped'" in jobs["deploy"]["if"]

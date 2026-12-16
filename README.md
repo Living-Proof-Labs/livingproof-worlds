@@ -170,8 +170,15 @@ worlds.available_worlds()  # every (id, version)
 
 An id or version that is not in the catalog, or is not a plain name, raises
 `UnknownWorldError` before anything is read. The package version is the release tag.
-It is not on PyPI yet: publishing it needs a PyPI project and trusted publisher, which
-are not set up.
+
+Install it with `pip install livingproof-worlds` (or `uv add livingproof-worlds`). Each
+release on `main` starts as a draft: `verify.yml` builds the wheel and source archive from the
+tag, attaches them with `SHA256SUMS`, and publishes the release. Its `queue-pypi` job then
+dispatches [`publish-pypi.yml`](.github/workflows/publish-pypi.yml). That workflow checks the
+release run, the tag and the attached bytes (`tools/pypi_handoff.py`), clean-installs each file,
+and uploads those exact bytes to [PyPI](https://pypi.org/project/livingproof-worlds/) through
+Trusted Publishing in the `pypi` environment. Releases up to v2.1.0 have no attached
+distributions and are not published to PyPI.
 
 ## Development
 

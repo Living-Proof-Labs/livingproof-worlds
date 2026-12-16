@@ -16,7 +16,7 @@ import yaml
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "verify.yml"
 PUBLISHED_AT_THIS_COMMIT = (
     "needs.release.result == 'success'",
-    "needs.release.outputs.published == 'true'",
+    "needs.publish.result == 'success'",
     "needs.release.outputs.version != ''",
     "needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version)",
     "needs.release.outputs.commit == github.sha",
@@ -41,7 +41,7 @@ def test_verification_gates_the_release_not_the_manual():
 
 def test_the_main_manual_is_built_after_the_release_from_its_outputs():
     manual = jobs()["manual-release"]
-    assert needs(manual) == {"release"}
+    assert needs(manual) == {"release", "publish"}
     assert manual["uses"] == "./.github/workflows/manual.yml"
     assert manual["with"]["version"] == "${{ needs.release.outputs.version }}"
     assert manual["with"]["commit"] == "${{ needs.release.outputs.commit }}"

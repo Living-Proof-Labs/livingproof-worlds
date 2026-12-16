@@ -119,19 +119,120 @@ jobs:
           PYTHON
   release:
     # Release-first (#57): verification gates the release; the manual is built after it.
+    # The release starts as a draft so package and publish attach the wheel before the
+    # immutable release is published.
     needs: [verify]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.14
-  manual-release:
-    # Release-first (#57): the manual for the release's version and commit, built only
-    # when this push published tag v<version> at github.sha.
+    with:
+      draft-release: true
+  package:
+    # Build the wheel and source archive from the release tag (version = tag).
     needs: release
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.release.outputs.draft-created == 'true' &&
+      needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+      needs.release.outputs.commit == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.assets.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.release.outputs.git-tag }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - name: Verify exact release source
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build tagged wheel, source archive, and checksums
+        id: package
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@a92829a08e6735a6688ff2af3ee660262f918e7f # v1.3.3
+        with:
+          out-dir: dist
+          smoke-import: livingproof_worlds
+      - name: Verify package version matches the release
+        env:
+          PACKAGE_VERSION: ${{ steps.package.outputs.version }}
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+        run: test "$PACKAGE_VERSION" = "$RELEASE_VERSION"
+      - id: assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: worlds-release-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    # Attach the wheel, source archive and SHA256SUMS, then publish the draft release.
+    needs: [release, package]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.package.result == 'success' &&
+      needs.release.outputs.commit == github.sha &&
+      needs.package.outputs.artifact-id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          path: dist/
+          merge-multiple: true
+      - name: Verify wheel and source checksums
+        working-directory: dist
+        run: sha256sum --strict -c SHA256SUMS
+      - name: Attach assets and publish draft release
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@4792a55432cbf5418e4415a69f08711aa129820a # v10.0.26
+        with:
+          asset-policy: strict
+          tag: ${{ needs.release.outputs.git-tag }}
+          assets: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS
+  queue-pypi:
+    # Dispatch publish-pypi.yml, which PyPI's Trusted Publisher names, for this release.
+    needs: [release, publish]
+    if: >-
+      !cancelled() &&
+      github.repository == 'Living-Proof-Labs/livingproof-worlds' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.event_name == 'push' &&
+      needs.publish.result == 'success' &&
+      needs.release.outputs.git-tag != '' &&
+      needs.release.outputs.commit == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+      contents: read
+    concurrency:
+      group: queue-pypi-${{ needs.release.outputs.git-tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@a92829a08e6735a6688ff2af3ee660262f918e7f # v1.3.3
+        with:
+          tag: ${{ needs.release.outputs.git-tag }}
+          source-sha: ${{ needs.release.outputs.commit }}
+  manual-release:
+    # Release-first (#57): the manual for the release's version and commit, built only
+    # when this push published tag v<version> at github.sha (publish attaches the assets).
+    needs: [release, publish]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       needs.release.result == 'success' &&
-      needs.release.outputs.published == 'true' &&
+      needs.publish.result == 'success' &&
       needs.release.outputs.version != '' &&
       needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
       needs.release.outputs.commit == github.sha
@@ -145,12 +246,12 @@ jobs:
       plan-attempt: ${{ github.run_attempt }}
   deploy:
     # A main push deploys manual-release; the workflow_dispatch retry deploys manual.
-    needs: [version, manual, manual-release, release]
+    needs: [version, manual, manual-release, release, publish]
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' &&
         needs.release.result == 'success' &&
-        needs.release.outputs.published == 'true' &&
+        needs.publish.result == 'success' &&
         needs.release.outputs.version != '' &&
         needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
         needs.release.outputs.commit == github.sha &&
