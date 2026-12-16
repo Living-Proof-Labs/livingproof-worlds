@@ -1,13 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.27.0", "hatch-vcs>=0.5.0"]
+build-backend = "hatchling.build"
+
 [project]
 name = "livingproof-worlds"
-version = "0.0.0"
+dynamic = ["version"]
 description = "Versioned, engine-neutral robot test worlds"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = []
+
+[project.urls]
+Source = "https://github.com/Living-Proof-Labs/livingproof-worlds"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+fallback_version = "0.0.0"
+
+# The catalog is copied into the wheel from worlds/ at build time, never kept as a second copy.
+[tool.hatch.build.targets.wheel]
+packages = ["src/livingproof_worlds"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"worlds" = "livingproof_worlds/worlds"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/worlds", "/LICENSE", "/README.md"]
 
 [dependency-groups]
 dev = [
+    "hatch-vcs==0.5.0",
+    "hatchling==1.27.0",
     "jsonschema==4.26.0",
     "pytest==8.4.2",
     "ruff==0.17.7",
@@ -22,3 +50,4 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
+src = ["src", "tests", "tools"]
