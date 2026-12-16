@@ -24,7 +24,8 @@ REPO = "https://github.com/Living-Proof-Labs/livingproof-worlds"
 BASELINE = "v7.8.2"
 BASELINE_SHA = "1470bd46deffd62d6badf568996225e56872258a"
 NUMBER = r"(?:0|[1-9][0-9]*)"
-VERSION = rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(?:pr\.[1-9][0-9]*|main)\.[1-9][0-9]*\.[1-9][0-9]*)?"
+STABLE = rf"{NUMBER}\.{NUMBER}\.{NUMBER}"
+VERSION = rf"{STABLE}(?:-(?:pr\.[1-9][0-9]*|main)\.[1-9][0-9]*\.[1-9][0-9]*)?"
 
 
 def run(*args):
@@ -40,6 +41,11 @@ def build():
         version = "development"
     elif len(version) > 256 or not re.fullmatch(VERSION, version):
         raise ValueError("Expected the shared SemVer build version")
+    edition = (
+        "release"
+        if re.fullmatch(STABLE, version)
+        else ("development" if version == "development" else "preview")
+    )
     run_id = os.environ.get("GITHUB_RUN_ID")
     run_attempt = os.environ.get("GITHUB_RUN_ATTEMPT")
     dirty_value = os.environ.get("SOURCE_DIRTY")
@@ -64,6 +70,7 @@ def build():
     record = {
         "source_commit": commit,
         "version": version,
+        "edition": edition,
         "run_id": run_id,
         "run_attempt": run_attempt,
         "source_dirty": dirty,
