@@ -34,6 +34,7 @@ jobs:
   build:
     if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:

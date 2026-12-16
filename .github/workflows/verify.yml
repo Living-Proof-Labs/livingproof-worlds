@@ -18,6 +18,7 @@ jobs:
   verify:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     # Run directly in the published shared development image (livingproof-worlds#97),

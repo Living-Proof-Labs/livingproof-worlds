@@ -44,6 +44,8 @@ def test_ci_jobs_use_shared_image_and_runtime_taskfile(
     image = container.get("image", "")
     assert SHARED_IMAGE_PATTERN.fullmatch(image), image
     assert container.get("options") == "--user root"
+    assert job.get("defaults", {}).get("run", {}).get("shell") == "bash"
+    assert int(job.get("timeout-minutes", "0")) > 0
 
     env = job.get("env") or {}
     for var, default_value in IMAGE_DEFAULT_ENV.items():
@@ -59,28 +61,29 @@ def test_ci_jobs_use_shared_image_and_runtime_taskfile(
     ]
     assert trust_indices, f"{workflow_name}.{job_name} must trust $GITHUB_WORKSPACE"
 
-    task_steps = [
-        (idx, step["run"])
-        for idx, step in enumerate(steps)
-        if step.get("run", "").lstrip().startswith("task ")
-    ]
     runtime_tasks = _taskfile("Taskfile.runtime.yml")["tasks"]
     observed_targets = []
-    for idx, command in task_steps:
-        assert idx > trust_indices[0], "checkout trust must precede Task commands"
-        match = re.fullmatch(r"task\s+-t\s+Taskfile\.runtime\.yml\s+(\S+)", command.strip())
-        assert match, f"CI must invoke Taskfile.runtime.yml directly, got: {command!r}"
-        target = match.group(1)
-        assert target in runtime_tasks, f"missing Taskfile.runtime.yml target: {target}"
-        observed_targets.append(target)
-
-    assert tuple(observed_targets) == expected_targets
-
-    for step in steps:
+    for idx, step in enumerate(steps):
         assert "setup-task" not in step.get("uses", "")
         run_script = step.get("run", "")
         assert "docker " not in run_script
         assert "docker-compose" not in run_script
+        assert "run-task.sh" not in run_script
+        for raw_line in run_script.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if re.match(r"^(?:exec\s+)?task(?:\s|$)", line):
+                assert idx > trust_indices[0], "checkout trust must precede Task commands"
+                match = re.fullmatch(
+                    r"(?:exec\s+)?task\s+-t\s+Taskfile\.runtime\.yml\s+(\S+)", line
+                )
+                assert match, f"CI must invoke Taskfile.runtime.yml directly, got: {line!r}"
+                target = match.group(1)
+                assert target in runtime_tasks, f"missing Taskfile.runtime.yml target: {target}"
+                observed_targets.append(target)
+
+    assert tuple(observed_targets) == expected_targets
 
 
 def test_verify_and_manual_share_exact_pinned_image():
