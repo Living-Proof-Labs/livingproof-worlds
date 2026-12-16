@@ -312,4 +312,3 @@ def test_release_bundle_and_pr_preview_restore_contracts():
 
     build_py = (ROOT / "tools/manual/build.py").read_text()
     assert '"edition": edition' in build_py
-
