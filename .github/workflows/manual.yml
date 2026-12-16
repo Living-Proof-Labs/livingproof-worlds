@@ -34,6 +34,14 @@ jobs:
   build:
     if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
+    # Run directly in the published shared development image (livingproof-worlds#97),
+    # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
+    container:
+      image: ghcr.io/living-proof-labs/livingproof:17.0.21-development@sha256:07b7edf7d32ec595058a1e9d1f031fb6079d30ff540b9fa966170fb91fac1c18
+      options: --user root
+    defaults:
+      run:
+        shell: bash
     outputs:
       artifact-version: ${{ steps.seal.outputs.version }}
       artifact-commit: ${{ steps.seal.outputs.commit }}
@@ -43,12 +51,16 @@ jobs:
     env:
       SOURCE_COMMIT: ${{ inputs.commit }}
       MANUAL_VERSION: ${{ inputs.version }}
+      UV_PROJECT_ENVIRONMENT: /tmp/worlds-venv
+      UV_CACHE_DIR: /tmp/worlds-cache
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Trust the workspace checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Require the exact shared version plan for this attempt
         env:
           PLAN_RUN: ${{ inputs.plan-run }}
@@ -61,20 +73,12 @@ jobs:
           test "$SOURCE_COMMIT" = "$(git rev-parse HEAD)"
           test "$PLAN_RUN" = "$GITHUB_RUN_ID"
           test "$PLAN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
-      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e
-        with:
-          version: '3.54.0'
-      # Use the existing Docker Compose development image until a published tooling image is adopted.
-      - name: Match checkout ownership
-        run: |
-          echo "LOCAL_UID=$(id -u)" >> "$GITHUB_ENV"
-          echo "LOCAL_GID=$(id -g)" >> "$GITHUB_ENV"
-      - run: task setup
+      - run: task -t Taskfile.runtime.yml setup
       - name: Stage shared docs theme
         uses: Living-Proof-Labs/living-proof-labs.github.io@66e94a1c7d6c0baef0d7e52b4ec2034412286531 # v2.4.0
         with:
           destination: artifacts/manual/brand.css
-      - run: task manual:verify
+      - run: task -t Taskfile.runtime.yml manual:verify
       - name: Seal the verified manual bytes for this attempt
         id: seal
         shell: bash

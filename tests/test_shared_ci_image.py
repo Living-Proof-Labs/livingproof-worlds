@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Verify CI runs Worlds checks and manual build inside the shared Living Proof image."""
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / ".github" / "workflows"
+SHARED_IMAGE_PATTERN = re.compile(
+    r"^ghcr\.io/living-proof-labs/livingproof:"
+    r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-development"
+    r"@sha256:[0-9a-f]{64}$"
+)
+IMAGE_DEFAULT_ENV = {
+    "UV_PROJECT_ENVIRONMENT": "/opt/livingproof-dev/venv",
+    "UV_CACHE_DIR": "/tmp/livingproof-uv-cache",
+}
+
+
+def _workflow(name: str) -> dict:
+    return yaml.load((WORKFLOWS / f"{name}.yml").read_text(), Loader=yaml.BaseLoader)
+
+
+def _taskfile(name: str) -> dict:
+    return yaml.load((ROOT / name).read_text(), Loader=yaml.BaseLoader)
+
+
+@pytest.mark.parametrize(
+    ("workflow_name", "job_name", "expected_targets"),
+    [
+        ("verify", "verify", ("setup", "verify")),
+        ("manual", "build", ("setup", "manual:verify")),
+    ],
+)
+def test_ci_jobs_use_shared_image_and_runtime_taskfile(
+    workflow_name: str, job_name: str, expected_targets: tuple[str, ...]
+):
+    job = _workflow(workflow_name)["jobs"][job_name]
+    container = job.get("container")
+    assert isinstance(container, dict), f"{workflow_name}.{job_name} must declare container"
+    image = container.get("image", "")
+    assert SHARED_IMAGE_PATTERN.fullmatch(image), image
+    assert container.get("options") == "--user root"
+
+    env = job.get("env") or {}
+    for var, default_value in IMAGE_DEFAULT_ENV.items():
+        configured = env.get(var, "")
+        assert configured, f"{workflow_name}.{job_name} must set {var}"
+        assert configured != default_value, f"{workflow_name}.{job_name} must override {var}"
+
+    steps = job["steps"]
+    trust_indices = [
+        idx
+        for idx, step in enumerate(steps)
+        if 'git config --global --add safe.directory "$GITHUB_WORKSPACE"' in step.get("run", "")
+    ]
+    assert trust_indices, f"{workflow_name}.{job_name} must trust $GITHUB_WORKSPACE"
+
+    task_steps = [
+        (idx, step["run"])
+        for idx, step in enumerate(steps)
+        if step.get("run", "").lstrip().startswith("task ")
+    ]
+    runtime_tasks = _taskfile("Taskfile.runtime.yml")["tasks"]
+    observed_targets = []
+    for idx, command in task_steps:
+        assert idx > trust_indices[0], "checkout trust must precede Task commands"
+        match = re.fullmatch(r"task\s+-t\s+Taskfile\.runtime\.yml\s+(\S+)", command.strip())
+        assert match, f"CI must invoke Taskfile.runtime.yml directly, got: {command!r}"
+        target = match.group(1)
+        assert target in runtime_tasks, f"missing Taskfile.runtime.yml target: {target}"
+        observed_targets.append(target)
+
+    assert tuple(observed_targets) == expected_targets
+
+    for step in steps:
+        assert "setup-task" not in step.get("uses", "")
+        run_script = step.get("run", "")
+        assert "docker " not in run_script
+        assert "docker-compose" not in run_script
+
+
+def test_verify_and_manual_share_exact_pinned_image():
+    verify_image = _workflow("verify")["jobs"]["verify"]["container"]["image"]
+    manual_image = _workflow("manual")["jobs"]["build"]["container"]["image"]
+    assert verify_image == manual_image
