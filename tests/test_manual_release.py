@@ -174,6 +174,7 @@ def test_seal_then_check_transported_bytes(tmp_path, kind):
             {
                 "source_commit": SHA,
                 "source_dirty": False,
+                "edition": "release",
                 "version": TAG[1:],
                 "run_id": RUN,
                 "run_attempt": ATTEMPT,
@@ -285,3 +286,29 @@ def test_pages_artifact_runtime_readback_rejects_mismatched_bytes(tmp_path, kind
         EXPECTED_NAME=expected_name,
     )
     assert (result.returncode == 0) == (kind == "both-exact"), result
+
+
+def test_release_bundle_and_pr_preview_restore_contracts():
+    manual_yml = (ROOT / ".github/workflows/manual.yml").read_text()
+    assert "pr-preview.tar" in manual_yml
+    assert "name: pr-preview-site" in manual_yml
+
+    verify_yml = (ROOT / ".github/workflows/verify.yml").read_text()
+    expected_name = (
+        "github-pages-${{ env.RELEASE_TAG }}-${{ env.CANDIDATE }}-"
+        "${{ github.run_id }}-${{ github.run_attempt }}"
+    )
+    assert verify_yml.count(expected_name) == 5
+    assert "retention-days: 90" in verify_yml
+    assert '.edition == "release"' in verify_yml
+    assert "preview-workflow: verify.yml" in verify_yml
+
+    previews_yml = (ROOT / ".github/workflows/manual-previews.yml").read_text()
+    assert "v2.4.1" in previews_yml
+    assert "preview-workflow: verify.yml" in previews_yml
+    assert "release-workflow: verify.yml" in previews_yml
+    assert "allow-missing-release-bundle: 'true'" in previews_yml
+    assert "steps.assemble.outputs.published == 'true'" in previews_yml
+
+    build_py = (ROOT / "tools/manual/build.py").read_text()
+    assert '"edition": edition' in build_py
