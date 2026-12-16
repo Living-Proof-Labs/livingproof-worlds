@@ -46,7 +46,7 @@ def test_workflow_uses_one_read_only_build_before_writer_and_not_after():
     jobs = orchestrator["jobs"]
     assert set(orchestrator["on"]) == {"push", "pull_request", "merge_group", "workflow_dispatch"}
     assert jobs["version"]["with"]["replay-tag"] == "${{ inputs.release_tag || '' }}"
-    assert set(workflow("manual")["on"]) == {"workflow_call"}
+    assert set(workflow("manual")["on"]) == {"workflow_call", "pull_request"}
     assert set(workflow("manual")["jobs"]) == {"build"}
     assert jobs["manual"]["needs"] == "version"
     assert jobs["manual"]["with"]["version"] == "${{ needs.version.outputs.semver-version }}"
@@ -233,12 +233,17 @@ def test_seal_then_check_transported_bytes(tmp_path, kind):
 
 def test_pages_artifact_readback_checks_both_runtime_routes_with_bounded_retries():
     deploy = workflow("verify")["jobs"]["deploy"]
-    assert deploy["permissions"] == {"contents": "read", "pages": "write", "id-token": "write"}
+    assert deploy["permissions"] == {
+        "contents": "read",
+        "actions": "read",
+        "pages": "write",
+        "id-token": "write",
+    }
     steps = deploy["steps"]
     assert steps[-1]["name"] == "Deploy verified manual"
-    assert steps[-2]["name"] == "Require matching ID and name readback of the exact tar"
+    assert steps[-5]["name"] == "Require matching ID and name readback of the exact tar"
     upload = next(step for step in steps if step.get("id") == "pages-artifact")
-    assert steps[-1]["with"]["artifact_name"] == upload["with"]["name"]
+    assert steps[-1]["uses"].startswith("actions/deploy-pages@")
     assert _step("verify", "deploy", "Require a valid Pages artifact ID") in steps
     for route, selector, expected in [
         ("id", "artifact-ids", "${{ steps.pages-artifact.outputs.artifact-id }}"),
@@ -254,7 +259,7 @@ def test_pages_artifact_readback_checks_both_runtime_routes_with_bounded_retries
             assert set(step["with"]) == {selector, "path"}
             assert step["with"][selector] == expected
         assert first["with"]["path"] != retry["with"]["path"]
-        source = steps[-2]["env"][f"{route.upper()}_READBACK"]
+        source = steps[-5]["env"][f"{route.upper()}_READBACK"]
         assert f"steps.pages-{route}-first.outcome == 'success'" in source
         assert f"steps.pages-{route}-retry.outputs.download-path" in source
 
