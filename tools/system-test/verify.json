@@ -6,7 +6,6 @@
     "sim": "mujoco@9.3.7",
     "configuration": "playground",
     "scenario": "walk-hallway@0.2.0",
-    "duration_s": 1,
     "world": {
       "document": "../../worlds/hallway-open/0.2.0/world.json",
       "id": "hallway-open",

@@ -89,8 +89,8 @@ jobs:
   system-test:
     # The real verify and report actions on this repository's own world (#89). The host runs the
     # actions and the shared image runs the livingproof command: a container job leaves
-    # github.action_path on the host, so verify-action cannot start in one. The trial is one
-    # second of the G1 in MuJoCo in hallway-open 0.2.0, read from this checkout, and
+    # github.action_path on the host, so verify-action cannot start in one. The trial is the G1
+    # walking hallway-open 0.2.0 in MuJoCo, with the world read from this checkout, and
     # tools/system_test_proof.py requires the run to carry that file's exact bytes.
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
