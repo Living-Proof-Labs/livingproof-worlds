@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Same wrapper as livingproof-sim-mujoco: the development image marks its
-# prepared toolchain explicitly; do not infer it from Docker availability.
+# The shared development image marks its prepared toolchain explicitly; do not infer
+# it from Docker availability.
 set -euo pipefail
 if [[ ${LIVINGPROOF_TOOLING:-} == 1 ]]; then
   exec task -t Taskfile.runtime.yml "$@"
@@ -12,4 +12,8 @@ if ! command -v docker >/dev/null; then
 fi
 export LOCAL_UID="${LOCAL_UID:-$(id -u)}"
 export LOCAL_GID="${LOCAL_GID:-$(id -g)}"
-exec docker compose run --rm tooling task -t Taskfile.runtime.yml "$@"
+args=(compose run --rm)
+if [[ ${LOCAL_UID} != 1000 ]]; then
+  args+=(-e HOME=/tmp/home)
+fi
+exec docker "${args[@]}" tooling task -t Taskfile.runtime.yml "$@"
