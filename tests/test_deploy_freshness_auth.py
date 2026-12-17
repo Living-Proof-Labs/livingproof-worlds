@@ -442,7 +442,10 @@ def test_repository_workflows_authenticate_every_main_freshness_read():
     guard = "\n".join(_extract_steps(job_lines)[0])
     assert "Require current main inside deployment lock" in guard
     assert "continue-on-error" not in guard
-    assert "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@" in "\n".join(deploy_step)
+    assert (
+        "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@"
+        in "\n".join(deploy_step)
+    )
     assert "uses: actions/deploy-pages@" not in "\n".join(deploy_step)
 
 
