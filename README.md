@@ -183,9 +183,7 @@ distributions and are not published to PyPI.
 ## Development
 
 With Git, Docker Compose v2 and Task 3.54.0 installed: `task setup`, then
-`task check` and `task test` (or `task verify`). Behind a proxy that blocks
-`deb.debian.org`, set `APT_MIRROR` (for example `https://cloudfront.debian.net`)
-before `task setup`. Inside the development container, use
+`task check` and `task test` (or `task verify`). Inside the development container, use
 `task -t Taskfile.runtime.yml verify`.
 
 ## Status

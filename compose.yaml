@@ -1,21 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Local development and Task runs use the published shared Living Proof development image
+# pinned by multi-arch index digest (matching .github/workflows/verify.yml).
+# Renovate keeps this pin on the latest released image.
 services:
   tooling:
-    build:
-      context: .
-      target: development
-      args:
-        APT_MIRROR: "${APT_MIRROR:-}"
+    image: ghcr.io/living-proof-labs/livingproof:17.0.21-development@sha256:07b7edf7d32ec595058a1e9d1f031fb6079d30ff540b9fa966170fb91fac1c18
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     working_dir: /workspace/worlds
     environment:
-      - SOURCE_COMMIT
-      - MANUAL_VERSION
-      - GITHUB_RUN_ID
-      - GITHUB_RUN_ATTEMPT
+      LIVINGPROOF_TOOLING: "1"
+      UV_PROJECT_ENVIRONMENT: /opt/livingproof-dev/worlds-venv
+      UV_CACHE_DIR: /opt/livingproof-dev/worlds-cache
+      UV_PYTHON_DOWNLOADS: never
+      UV_SYSTEM_CERTS: "true"
+      SOURCE_COMMIT:
+      MANUAL_VERSION:
+      GITHUB_RUN_ID:
+      GITHUB_RUN_ATTEMPT:
     volumes:
       - .:/workspace/worlds
-      - worlds-venv:/opt/worlds-venv
-      - worlds-cache:/opt/worlds-cache
+      - worlds-dev:/opt/livingproof-dev
+    init: true
 volumes:
-  worlds-venv:
-  worlds-cache:
+  worlds-dev:

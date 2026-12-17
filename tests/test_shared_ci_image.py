@@ -90,3 +90,34 @@ def test_verify_and_manual_share_exact_pinned_image():
     verify_image = _workflow("verify")["jobs"]["verify"]["container"]["image"]
     manual_image = _workflow("manual")["jobs"]["build"]["container"]["image"]
     assert verify_image == manual_image
+
+
+def test_compose_uses_shared_image_and_no_dockerfile_exists():
+    import json
+
+    assert not (ROOT / "Dockerfile").exists(), "repo-specific Dockerfile must stay deleted"
+    compose = yaml.load((ROOT / "compose.yaml").read_text(), Loader=yaml.BaseLoader)
+    tooling = compose["services"]["tooling"]
+    assert "build" not in tooling
+    verify_image = _workflow("verify")["jobs"]["verify"]["container"]["image"]
+    assert tooling["image"] == verify_image
+    env = tooling.get("environment")
+    assert isinstance(env, dict)
+    assert env.get("LIVINGPROOF_TOOLING") == "1"
+    volumes = tooling.get("volumes") or []
+    assert any(
+        isinstance(entry, str) and entry.endswith(":/opt/livingproof-dev") for entry in volumes
+    ), f"compose tooling must mount persistent /opt/livingproof-dev volume: {volumes!r}"
+    for var, default_value in IMAGE_DEFAULT_ENV.items():
+        configured = env.get(var, "")
+        assert configured, f"compose tooling must set {var}"
+        assert configured != default_value, f"compose tooling must override {var}"
+        assert configured.startswith("/opt/livingproof-dev/"), (
+            f"compose tooling {var} must sit inside /opt/livingproof-dev: {configured!r}"
+        )
+
+    devcontainer = json.loads((ROOT / ".devcontainer" / "devcontainer.json").read_text())
+    assert devcontainer.get("dockerComposeFile") == "../compose.yaml"
+    assert devcontainer.get("service") == "tooling"
+    assert "build" not in devcontainer
+    assert "image" not in devcontainer

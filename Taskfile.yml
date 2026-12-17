@@ -9,7 +9,7 @@ tasks:
     desc: Show available commands
     cmds: [task --list]
   setup:
-    desc: Build the development image and install locked dependencies
+    desc: Install locked dependencies in the shared development environment
     cmds: [bash tools/run-task.sh setup]
   check:
     desc: Check formatting, lint, world docs and manifests in the development environment
