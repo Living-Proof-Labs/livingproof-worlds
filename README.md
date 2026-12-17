@@ -191,9 +191,10 @@ With Git, Docker Compose v2 and Task 3.54.0 installed: `task setup`, then
 `hallway-open` 0.1.0 is described and validated here and released in
 [v1.1.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.1.0).
 Engine conversion lives in the simulators, not here: livingproof-sim-mujoco and
-livingproof-sim-gazebo both pin v1.1.0. The MuJoCo hallway is used by the published
-[robot verification reports](https://docs.livingprooflabs.com/livingproof-verification/);
-Gazebo robot verification is not finished yet.
+livingproof-sim-gazebo both pin v1.1.0. Engine-specific checks and limitations
+are documented in the [MuJoCo](https://docs.livingprooflabs.com/livingproof-sim-mujoco/)
+and [Gazebo](https://docs.livingprooflabs.com/livingproof-sim-gazebo/) manuals.
+A validated world file is not a robot verification result.
 
 `hallway-corner` 0.1.0 is described and validated here and is not released yet. It
 will be in the next minor release after its pull request merges; no simulator pins it
