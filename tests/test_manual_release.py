@@ -310,7 +310,10 @@ def test_release_bundle_and_pr_preview_restore_contracts():
     assert "preview-workflow: verify.yml" in verify_yml
 
     previews_yml = (ROOT / ".github/workflows/manual-previews.yml").read_text()
-    assert "v2.4.1" in previews_yml
+    publisher_pin = "28e3b26caf4690e05a90e909455437ac64a7778e"
+    assert f"resolve-latest-release@{publisher_pin} # v2.4.2" in previews_yml
+    assert f"publish-pr-previews@{publisher_pin} # v2.4.2" in previews_yml
+    assert f"publish-pr-previews@{publisher_pin} # v2.4.2" in verify_yml
     assert "preview-workflow: verify.yml" in previews_yml
     assert "release-workflow: verify.yml" in previews_yml
     assert "allow-missing-release-bundle: 'true'" in previews_yml
