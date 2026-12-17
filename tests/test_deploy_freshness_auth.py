@@ -379,7 +379,12 @@ def _deploy_guard() -> tuple[str, dict[str, str], list[str]]:
             env[entry["name"]] = "workflow-token"
         elif entry["name"] == "CANDIDATE":
             env[entry["name"]] = EXPECTED_SHA
-    deploy_step = next(step for step in steps if "actions/deploy-pages@" in "\n".join(step))
+    deploy_step = next(
+        step
+        for step in steps
+        if "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@"
+        in "\n".join(step)
+    )
     return script, env, deploy_step
 
 
@@ -437,7 +442,8 @@ def test_repository_workflows_authenticate_every_main_freshness_read():
     guard = "\n".join(_extract_steps(job_lines)[0])
     assert "Require current main inside deployment lock" in guard
     assert "continue-on-error" not in guard
-    assert "actions/deploy-pages@" in "\n".join(deploy_step)
+    assert "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@" in "\n".join(deploy_step)
+    assert "uses: actions/deploy-pages@" not in "\n".join(deploy_step)
 
 
 def test_unauthenticated_urllib_freshness_read_fails():

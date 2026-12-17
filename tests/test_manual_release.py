@@ -250,7 +250,9 @@ def test_pages_artifact_readback_checks_both_runtime_routes_with_bounded_retries
     assert steps[-1]["name"] == "Deploy verified manual"
     assert steps[-4]["name"] == "Require matching ID and name readback of the exact tar"
     upload = next(step for step in steps if step.get("id") == "pages-artifact")
-    assert steps[-1]["uses"].startswith("actions/deploy-pages@")
+    shared_deploy = "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@"
+    assert steps[-1]["uses"].startswith(shared_deploy)
+    assert not steps[-1]["uses"].startswith("actions/deploy-pages@")
     assert _step("verify", "deploy", "Require a valid Pages artifact ID") in steps
     for route, selector, expected in [
         ("id", "artifact-ids", "${{ steps.pages-artifact.outputs.artifact-id }}"),
@@ -310,10 +312,12 @@ def test_release_bundle_and_pr_preview_restore_contracts():
     assert "preview-workflow: verify.yml" in verify_yml
 
     previews_yml = (ROOT / ".github/workflows/manual-previews.yml").read_text()
-    publisher_pin = "28e3b26caf4690e05a90e909455437ac64a7778e"
-    assert f"resolve-latest-release@{publisher_pin} # v2.4.2" in previews_yml
-    assert f"publish-pr-previews@{publisher_pin} # v2.4.2" in previews_yml
-    assert f"publish-pr-previews@{publisher_pin} # v2.4.2" in verify_yml
+    publisher_pin = "d63892a3d2549c6e33910d9dae64e5a5d989ad8e"
+    assert f"resolve-latest-release@{publisher_pin} # v2.4.6" in previews_yml
+    assert f"publish-pr-previews@{publisher_pin} # v2.4.6" in previews_yml
+    assert f"deploy-pages@{publisher_pin} # v2.4.6" in previews_yml
+    assert f"publish-pr-previews@{publisher_pin} # v2.4.6" in verify_yml
+    assert f"deploy-pages@{publisher_pin} # v2.4.6" in verify_yml
     assert "preview-workflow: verify.yml" in previews_yml
     assert "release-workflow: verify.yml" in previews_yml
     assert "allow-missing-release-bundle: 'true'" in previews_yml
