@@ -19,8 +19,8 @@ preserved by this manual build.
 
 Use [Documentation home](https://docs.livingprooflabs.com/) to discover related
 manuals, including capability specifications and the MuJoCo and Gazebo adapters.
-[Verification reports](https://docs.livingprooflabs.com/livingproof-verification/)
-contain simulator evidence; this manual does not reproduce or certify those runs.
+Simulator evidence belongs to the repository that runs verification; this
+manual does not reproduce or certify robot runs.
 Current manual, organization-home and source-directory links are navigation
 exceptions only; executable dependencies and shared guidance remain pinned.
 
