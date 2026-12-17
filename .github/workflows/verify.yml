@@ -115,6 +115,9 @@ jobs:
           output: ${{ runner.temp }}/livingproof-results
           image: ${{ env.RUNTIME }}
           media: "false"
+          # Temporary until the shared image carries these (livingproof#418); removed before merge.
+          verifier-version: "20.8.0"
+          packages: livingproof-evaluator-scenario=2.2.7
       - name: Require this checkout's world in the run
         run: >-
           python3 tools/system_test_proof.py "${{ steps.verify.outputs.run_json }}"
