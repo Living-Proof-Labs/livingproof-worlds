@@ -10,6 +10,6 @@ if ! command -v docker >/dev/null; then
   echo 'Host tasks require Docker. Inside an already prepared environment use: task -t Taskfile.runtime.yml setup (then verify).' >&2
   exit 1
 fi
-args=(compose run --rm)
-[[ $1 != setup ]] || args+=(--build)
-exec docker "${args[@]}" tooling task -t Taskfile.runtime.yml "$@"
+export LOCAL_UID="${LOCAL_UID:-$(id -u)}"
+export LOCAL_GID="${LOCAL_GID:-$(id -g)}"
+exec docker compose run --rm tooling task -t Taskfile.runtime.yml "$@"
