@@ -78,7 +78,15 @@ Manual checks cover local HTML links and fragments, shared branding on every
 page, source identity, diagram availability and generated Task reference.
 `task verify` separately checks world schemas, geometry, provenance, manifests
 and generated world documentation. No software coverage is measured, and no
-simulation is run by these documentation checks. There is no shipped library
+simulation is run by these documentation checks.
+
+The system test is the separate `system-test` job of Worlds verification. It runs the real
+verify and report actions, on the host with the shared Living Proof image, on one second of a
+G1 robot in MuJoCo in `hallway-open` 0.2.0. The trial reads the world from this checkout
+(`tools/system-test/verify.json`) and the scenario evaluator reads it from the same catalog, so a
+change to a world is exercised before it is released. `tools/system_test_proof.py` then requires a
+PASS verdict and the sha256 of that checkout's `world.json` in the run and in the world copy
+the run lists. The job is part of the Repository verification gate. There is no shipped library
 API or public application CLI to invent a reference for.
 
 ## Publication and remaining acceptance
