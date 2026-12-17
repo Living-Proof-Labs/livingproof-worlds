@@ -68,7 +68,7 @@ jobs:
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.14
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.15
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
@@ -132,7 +132,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.14
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.15
     with:
       draft-release: true
   package:
@@ -161,7 +161,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@a92829a08e6735a6688ff2af3ee660262f918e7f # v1.3.3
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@51a2e3fc429949b665b2ba92b8b35376ac63d2e6 # v1.3.6
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -199,7 +199,7 @@ jobs:
         working-directory: dist
         run: sha256sum --strict -c SHA256SUMS
       - name: Attach assets and publish draft release
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@4792a55432cbf5418e4415a69f08711aa129820a # v10.0.26
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@18f8d37fc228a11353240ec21ef6a245f2711f61 # v10.0.32
         with:
           asset-policy: strict
           tag: ${{ needs.release.outputs.git-tag }}
@@ -228,7 +228,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@a92829a08e6735a6688ff2af3ee660262f918e7f # v1.3.3
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@51a2e3fc429949b665b2ba92b8b35376ac63d2e6 # v1.3.6
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}
@@ -426,7 +426,7 @@ jobs:
           test -f "${{ runner.temp }}/release-manual/index.html"
       - name: Assemble open PR previews
         id: assemble
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@e242d29088af7929955361d6ac57ba33aa2de589 # v2.4.1
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@28e3b26caf4690e05a90e909455437ac64a7778e # v2.4.2
         with:
           main-dir: ${{ runner.temp }}/release-manual
           preview-workflow: verify.yml
