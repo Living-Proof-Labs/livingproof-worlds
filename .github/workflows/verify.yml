@@ -86,19 +86,64 @@ jobs:
       commit: ${{ needs.version.outputs.commit }}
       plan-run: ${{ needs.version.outputs.run-id }}
       plan-attempt: ${{ needs.version.outputs.run-attempt }}
+  system-test:
+    # The real verify and report actions on this repository's own world (#89). The host runs the
+    # actions and the shared image runs the livingproof command: a container job leaves
+    # github.action_path on the host, so verify-action cannot start in one. The trial is the G1
+    # walking hallway-open 0.2.0 in MuJoCo, with the world read from this checkout, and
+    # tools/system_test_proof.py requires the run to carry that file's exact bytes.
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RUNTIME: ghcr.io/living-proof-labs/livingproof:17.1.1@sha256:261b1d398b9a7b3c74e8914be15627b157e5d88b6aa0c74a6431bdb1d2d54bc7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify
+        id: verify
+        uses: Living-Proof-Labs/verify-action@fe40ac39bf38c1ab60ef175bed74a685cbc557b9 # v1.7.1
+        with:
+          # The commit checked out above; on a pull request github.sha is a temporary merge commit.
+          commit: ${{ github.event.pull_request.head.sha || github.sha }}
+          config: tools/system-test/verify.json
+          output: ${{ runner.temp }}/livingproof-results
+          image: ${{ env.RUNTIME }}
+          media: "false"
+      - name: Require this checkout's world in the run
+        run: >-
+          python3 tools/system_test_proof.py "${{ steps.verify.outputs.run_json }}"
+          --world hallway-open --version 0.2.0
+      - name: Save results
+        id: results
+        uses: Living-Proof-Labs/livingproof-results-github-actions@90b53c406f61c4e21c07bdf0191dea0299a66e5f # v4.6.0
+        with:
+          source: ${{ runner.temp }}/livingproof-results
+          run-id: ${{ steps.verify.outputs.run_id }}
+      - name: Report
+        uses: Living-Proof-Labs/report-action@a0260bd1b2977a5639f75582ba8594446ef95575 # v1.10.0
+        with:
+          target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
+          output: ${{ runner.temp }}/livingproof-report
+          image: ${{ env.RUNTIME }}
   verification-gate:
     name: Repository verification gate
     # Always runs, so a failed or cancelled job still reports this required check.
     # Only the skips listed per event in ALLOWED_SKIPS pass; every other job must succeed.
     # Adding a verification job to this workflow requires adding it to `needs` here.
     if: always()
-    needs: [verify, version, manual]
+    needs: [verify, version, manual, system-test]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {}
     env:
       NEEDS_JSON: ${{ toJSON(needs) }}
-      ALLOWED_SKIPS: '{"push": ["version", "manual"], "workflow_dispatch": ["verify"], "merge_group": ["version", "manual"]}'
+      ALLOWED_SKIPS: '{"push": ["version", "manual"], "workflow_dispatch": ["verify", "system-test"], "merge_group": ["version", "manual"]}'
     steps:
       - name: Require complete successful verification evidence
         run: |

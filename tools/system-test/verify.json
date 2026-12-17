@@ -1,0 +1,22 @@
+{
+  "format": "livingproof-verifier-config/2.0.0",
+  "trial": {
+    "name": "hallway-open",
+    "robot": "unitree-g1@5.0.12",
+    "sim": "mujoco@9.3.7",
+    "configuration": "playground",
+    "scenario": "walk-hallway@0.2.0",
+    "world": {
+      "document": "../../worlds/hallway-open/0.2.0/world.json",
+      "id": "hallway-open",
+      "version": "0.2.0"
+    },
+    "worlds_root": "../.."
+  },
+  "evaluators": [
+    {
+      "package": "livingproof-evaluator-scenario",
+      "version": "2.2.7"
+    }
+  ]
+}
