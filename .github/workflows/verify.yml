@@ -99,7 +99,7 @@ jobs:
       contents: read
       actions: read
     env:
-      RUNTIME: ghcr.io/living-proof-labs/livingproof:17.1.1@sha256:261b1d398b9a7b3c74e8914be15627b157e5d88b6aa0c74a6431bdb1d2d54bc7
+      RUNTIME: ghcr.io/living-proof-labs/livingproof:17.3.3@sha256:cae9d26bf9205b892cfc9aaad76d93997c9c0a1ad163c6a9ebe2e66e010a28ad
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
