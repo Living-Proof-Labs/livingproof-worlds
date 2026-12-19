@@ -4,6 +4,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tarfile
@@ -312,12 +313,24 @@ def test_release_bundle_and_pr_preview_restore_contracts():
     assert "preview-workflow: verify.yml" in verify_yml
 
     previews_yml = (ROOT / ".github/workflows/manual-previews.yml").read_text()
-    publisher_pin = "0167a2cd0b1baef5775c319c4adcdac1af515954"
-    assert f"resolve-latest-release@{publisher_pin} # v2.6.0" in previews_yml
-    assert f"publish-pr-previews@{publisher_pin} # v2.6.0" in previews_yml
-    assert f"deploy-pages@{publisher_pin} # v2.6.0" in previews_yml
-    assert f"publish-pr-previews@{publisher_pin} # v2.6.0" in verify_yml
-    assert f"deploy-pages@{publisher_pin} # v2.6.0" in verify_yml
+    publisher_prefix = "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/"
+    expected_actions = {
+        "manual-previews": {"resolve-latest-release", "publish-pr-previews", "deploy-pages"},
+        "verify": {"publish-pr-previews", "deploy-pages"},
+    }
+    pins = set()
+    for name, expected in expected_actions.items():
+        seen = set()
+        for job in workflow(name)["jobs"].values():
+            for step in job.get("steps", []):
+                uses = step.get("uses", "")
+                if uses.startswith(publisher_prefix):
+                    action, _, pin = uses.removeprefix(publisher_prefix).partition("@")
+                    assert re.fullmatch(r"[0-9a-f]{40}", pin), uses
+                    seen.add(action)
+                    pins.add(pin)
+        assert seen == expected
+    assert len(pins) == 1
     assert "preview-workflow: verify.yml" in previews_yml
     assert "release-workflow: verify.yml" in previews_yml
     assert "allow-missing-release-bundle: 'true'" in previews_yml
