@@ -38,7 +38,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.3.3-development@sha256:880b2ae3e047fd79e4a82777516d12251177801f16974b456d97c36c0e0968e6
+      image: ghcr.io/living-proof-labs/livingproof:17.3.4-development@sha256:97123aa878ecbd93bdf801c912e90166924ff5faab6b7014afa230a98c364d67
       options: --user root
     defaults:
       run:
@@ -76,7 +76,7 @@ jobs:
           test "$PLAN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
       - run: task -t Taskfile.runtime.yml setup
       - name: Stage shared docs theme
-        uses: Living-Proof-Labs/living-proof-labs.github.io@0167a2cd0b1baef5775c319c4adcdac1af515954 # v2.6.0
+        uses: Living-Proof-Labs/living-proof-labs.github.io@f8f768e21e14a57e1527da89a2972bcd0be88587 # v2.6.1
         with:
           destination: artifacts/manual/brand.css
       - run: task -t Taskfile.runtime.yml manual:verify
