@@ -24,7 +24,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.8.6-development@sha256:4dc49bf8930e105ab7c5f32a4bf4e4b596d05e92194d038beaf1bd00aa398efa
+      image: ghcr.io/living-proof-labs/livingproof:17.8.10-development@sha256:37962a7b6f1739485e0ef283c1676cbd76c47300ef4f211b1b48315281547e2a
       options: --user root
     defaults:
       run:
@@ -68,7 +68,7 @@ jobs:
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.22
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.24
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
@@ -121,7 +121,7 @@ jobs:
           --world hallway-open --version 0.2.0
       - name: Save results
         id: results
-        uses: Living-Proof-Labs/livingproof-results-github-actions@4679d2eb9f5f2626939d903b988c3c6546ef5505 # v4.7.1
+        uses: Living-Proof-Labs/livingproof-results-github-actions@cc782884947b8ae768dcf00e54e81224baaadf15 # v4.7.4
         with:
           source: ${{ runner.temp }}/livingproof-results
           run-id: ${{ steps.verify.outputs.run_id }}
@@ -177,7 +177,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.22
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.24
     with:
       draft-release: true
   package:
@@ -206,7 +206,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@6fe21cb4a5387c9083b8188104621afc1f9952d1 # v1.3.17
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@16e68cd90caf19399d11469606912eb23426d74a # v1.3.19
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -244,7 +244,7 @@ jobs:
         working-directory: dist
         run: sha256sum --strict -c SHA256SUMS
       - name: Attach assets and publish draft release
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@dd34702faeadea9e9d3c0a7a9ccd11402ef094f4 # v10.0.46
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@51a4269bc33c0290d3d3de3c94bdc71c833ce58e # v10.0.48
         with:
           asset-policy: strict
           tag: ${{ needs.release.outputs.git-tag }}
@@ -273,7 +273,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@6fe21cb4a5387c9083b8188104621afc1f9952d1 # v1.3.17
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@16e68cd90caf19399d11469606912eb23426d74a # v1.3.19
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}

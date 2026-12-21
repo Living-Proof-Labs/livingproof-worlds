@@ -38,7 +38,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.8.6-development@sha256:4dc49bf8930e105ab7c5f32a4bf4e4b596d05e92194d038beaf1bd00aa398efa
+      image: ghcr.io/living-proof-labs/livingproof:17.8.10-development@sha256:37962a7b6f1739485e0ef283c1676cbd76c47300ef4f211b1b48315281547e2a
       options: --user root
     defaults:
       run:

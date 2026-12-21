@@ -1,7 +1,7 @@
 # Agent instructions
 
 <!-- renovate: guidelines -->
-[collaboration-guidelines v10.0.46](https://github.com/Living-Proof-Labs/collaboration-guidelines/blob/v10.0.46/AGENTS.md)
+[collaboration-guidelines v10.0.48](https://github.com/Living-Proof-Labs/collaboration-guidelines/blob/v10.0.48/AGENTS.md)
 applies, with its procedures, to every change in this repository.
 Local additions: worlds are engine-neutral static descriptions only. No engine
 conversion, simulator adapters, robots or controllers here; those live in the
