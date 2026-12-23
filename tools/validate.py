@@ -28,6 +28,9 @@ from typing import NamedTuple
 
 from jsonschema import Draft202012Validator
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from livingproof_worlds import geometry as geo
+
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((ROOT / "schema" / "world.schema.json").read_text())
 RELEASE_SCHEMA = json.loads((ROOT / "schema" / "release.schema.json").read_text())
@@ -35,6 +38,7 @@ MANIFEST = "release.json"
 EPS = 1e-9
 SPAWN_CLEARANCE = 0.25
 STRAIGHT = "livingproof-world/0.1"
+FORMAT_04 = "livingproof-world/0.4"
 # The route polyline each format names. hallway-open 0.1.0 predates route-centreline.
 ROUTE = {STRAIGHT: "passage-centreline", "livingproof-world/0.2": "route-centreline"}
 REQUIRED_PLACES = {"entrance": "segment", "exit": "segment", "spawn-entrance": "pose"}
@@ -110,7 +114,7 @@ def _on_box_border(point, box, tol) -> bool:
 
 def _endpoint_segments(world: dict) -> set[str]:
     """The endpoint segments a trial starts beside or finishes through."""
-    if world["format"] == "livingproof-world/0.3":
+    if world["format"] in ("livingproof-world/0.3", FORMAT_04):
         return {t[key] for t in world["traversals"] for key in ("from", "finish")}
     return {"entrance", "exit"}
 
@@ -251,6 +255,49 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
     return errors
 
 
+GEOMETRY_ROLES_04 = ("floor", "wall", *geo.NEW_ROLES)
+
+
+def _geometry_item_errors(error) -> list[str]:
+    """Readable messages for a livingproof-world/0.4 geometry item that matches no shape."""
+    item = error.instance
+    where = _label(error)
+    if not isinstance(item, dict):
+        return [f"INVALID {where}: {error.message}"]
+    role, kind = item.get("role"), item.get("type")
+    if role not in GEOMETRY_ROLES_04:
+        return [f"UNSUPPORTED role {role!r} at {where}"]
+    if kind not in ("box", "steps") or (kind == "steps" and role != "ramp"):
+        return [f"UNSUPPORTED type {kind!r} for role {role!r} at {where}"]
+    if role == "ramp" and kind == "box":
+        branch = error.schema["oneOf"][2]
+    elif role == "ramp":
+        branch = error.schema["oneOf"][3]
+    elif role in ("floor", "wall"):
+        branch = error.schema["oneOf"][0]
+    else:
+        branch = error.schema["oneOf"][1]
+    out = []
+    extra = sorted(set(item) - set(branch["properties"]))
+    missing = sorted(set(branch["required"]) - set(item))
+    if extra:
+        out.append(f"UNSUPPORTED field(s) {extra} at {where}")
+    if missing:
+        out.append(f"INVALID {role} at {where}: missing {missing}")
+    if not extra and not missing:
+        schema = json.loads((ROOT / "schema" / "world-0.4.schema.json").read_text())
+        index = error.schema["oneOf"].index(branch)
+        scoped = {**branch, "$defs": schema["$defs"]}
+        sub = [e for e in error.context if e.relative_schema_path[0] == index]
+        sub = sorted(sub, key=lambda e: list(e.relative_path)) or sorted(
+            Draft202012Validator(scoped).iter_errors(item), key=lambda e: list(e.absolute_path)
+        )
+        for e in sub:
+            path = "/".join(str(x) for x in getattr(e, "relative_path", e.absolute_path))
+            out.append(f"INVALID {where}{'/' + path if path else ''}: {e.message}")
+    return out or [f"INVALID {where}: {error.message}"]
+
+
 def _label(error) -> str:
     return "/".join(str(p) for p in error.absolute_path) or "<root>"
 
@@ -260,6 +307,8 @@ def schema_errors(world: dict, *, draft: bool = False, legacy: bool = False) -> 
     if world.get("format") == "livingproof-world/0.3":
         name = "world-0.3-draft.schema.json" if draft else "world-0.3.schema.json"
         schema = json.loads((ROOT / "schema" / name).read_text())
+    if world.get("format") == FORMAT_04:
+        schema = json.loads((ROOT / "schema" / "world-0.4.schema.json").read_text())
     if legacy:
         schema = {**schema, "required": [k for k in schema["required"] if k != "boundaries"]}
     validator = Draft202012Validator(schema)
@@ -274,6 +323,8 @@ def schema_errors(world: dict, *, draft: bool = False, legacy: bool = False) -> 
             and (error.absolute_path[-1] == "type")
         ):
             messages.append(f"UNSUPPORTED type {error.instance!r} at {_label(error)}")
+        elif error.validator == "oneOf" and list(error.absolute_path)[:1] == ["geometry"]:
+            messages.extend(_geometry_item_errors(error))
         elif error.validator == "oneOf":
             kind = error.instance.get("type") if isinstance(error.instance, dict) else None
             branch = next(
@@ -303,6 +354,8 @@ def geometry_errors(world: dict) -> list[str]:
     names = [g["name"] for g in world["geometry"]] + [p["name"] for p in world["places"]]
     if len(names) != len(set(names)):
         return ["INVALID names: geometry and place names must be unique"]
+    if world["format"] == FORMAT_04:
+        return traversal_errors(world) + feature_errors(world)
     if world["format"] == "livingproof-world/0.3":
         return traversal_errors(world)
     errors = straight_hallway_errors(world) if world["format"] == STRAIGHT else []
@@ -316,7 +369,11 @@ def _dist(a, b) -> float:
 def _nearest_on_leg(p, a, b) -> tuple[float, float]:
     """Floor-plane distance from p to leg a-b, and the fraction along a-b of the nearest point."""
     ab = (b[0] - a[0], b[1] - a[1])
-    t = ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2)
+    denominator = ab[0] ** 2 + ab[1] ** 2
+    if denominator <= EPS**2:
+        # A vertical leg of a 0.4 route (straight up a step face) is a point on the floor.
+        return _dist(p, a), 0.0
+    t = ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / denominator
     t = max(0.0, min(1.0, t))
     return _dist(p, (a[0] + t * ab[0], a[1] + t * ab[1])), t
 
@@ -376,8 +433,11 @@ def layout_errors(world: dict, traversal: dict | None = None) -> list[str]:
     tol, ang_tol = world["tolerances"]["distance_m"], world["tolerances"]["angle_deg"]
     half_w = d["clear_width"] / 2
     walls = [g for g in world["geometry"] if g["role"] == "wall"]
+    raised = world["format"] == FORMAT_04
     for g in world["geometry"]:
         (_, _, cz), (sx, sy, sz) = g["centre"], g["size"]
+        if raised and g["role"] in geo.NEW_ROLES:
+            continue  # checked by feature_errors
         if g["role"] == "floor":
             if abs(cz + sz / 2) > EPS or abs(sz - d["floor_thickness"]) > EPS:
                 errors.append(f"INVALID {g['name']}: top must be z = 0, thickness floor_thickness")
@@ -388,7 +448,8 @@ def layout_errors(world: dict, traversal: dict | None = None) -> list[str]:
                 errors.append(f"INVALID {g['name']}: must be wall_thickness thick")
         else:
             errors.append(f"UNSUPPORTED role {g['role']!r} for {g['name']}")
-    errors += _overlap_errors(world["geometry"])
+    if not raised:
+        errors += _overlap_errors(world["geometry"])
     places = {p["name"]: p for p in world["places"]}
     traversal = traversal or {
         "from": "entrance",
@@ -409,7 +470,7 @@ def layout_errors(world: dict, traversal: dict | None = None) -> list[str]:
     for name in (source, finish):
         (x0, y0, z0), (x1, y1, z1) = places[name]["points"]
         ref = places[name]["reference"]
-        if abs(z0) > EPS or abs(z1) > EPS or abs(ref[2]) > EPS:
+        if not raised and (abs(z0) > EPS or abs(z1) > EPS or abs(ref[2]) > EPS):
             errors.append(f"INVALID {name}: must lie on the floor, z = 0")
         if abs(_dist((x0, y0), (x1, y1)) - d["clear_width"]) > EPS:
             errors.append(f"INVALID {name}: must span the clear width")
@@ -418,11 +479,16 @@ def layout_errors(world: dict, traversal: dict | None = None) -> list[str]:
     route = places[route_name]
     points = route["points"]
     legs = list(itertools.pairwise(points))
-    if any(abs(pt[2]) > EPS for pt in points):
+    if not raised and any(abs(pt[2]) > EPS for pt in points):
         errors.append(f"INVALID {route_name}: must lie on the floor, z = 0")
     # Preserve the original straight-hallway checks; layout routes forbid any repeated vertex.
     vertex_pairs = legs if world["format"] == STRAIGHT else itertools.combinations(points, 2)
-    if any(_dist(a, b) <= EPS for a, b in vertex_pairs):
+    if raised:
+        # A 0.4 route may rise straight up a step face: same (x, y), different z.
+        repeated = any(math.dist(a, b) <= EPS for a, b in itertools.combinations(points, 2))
+    else:
+        repeated = any(_dist(a, b) <= EPS for a, b in vertex_pairs)
+    if repeated:
         errors.append(f"INVALID {route_name}: repeated point")
         return errors
     if _dist(points[0], places[source]["reference"]) > tol:
@@ -457,6 +523,7 @@ def layout_errors(world: dict, traversal: dict | None = None) -> list[str]:
 def traversal_errors(world: dict) -> list[str]:
     """Validate every declared traversal, using existing place primitives."""
     errors = []
+    raised = world["format"] == FORMAT_04
     places = {p["name"]: p for p in world["places"]}
     names = [t["name"] for t in world["traversals"]]
     if len(names) != len(set(names)):
@@ -481,8 +548,13 @@ def traversal_errors(world: dict) -> list[str]:
         points = route["points"]
         if any(_dist(a, b) <= EPS for a, b in itertools.pairwise(points)):
             continue
+        if raised and any(math.dist(a, b) <= EPS for a, b in itertools.pairwise(points)):
+            errors.append(f"INVALID {route['name']}: repeated point")
+            continue
         _, station, _ = route_station(route, spawn["position"])
-        if abs(spawn["position"][2]) > EPS or not EPS < station < _dist(points[0], points[1]) - EPS:
+        if (not raised and abs(spawn["position"][2]) > EPS) or not EPS < station < _dist(
+            points[0], points[1]
+        ) - EPS:
             errors.append(
                 f"INVALID {t['name']}: start must lie strictly inside the first route leg on the floor"
             )
@@ -586,6 +658,247 @@ def validate(world: dict, path: Path | None = None, *, draft: bool = False) -> l
     if path is not None:
         errors += provenance_errors(world, path.parent)
     return errors
+
+
+# --- livingproof-world/0.4 features -------------------------------------------------------
+
+MAX_PITCH_DEG = 45.0
+SURFACE_TOL_M = 0.001
+
+
+def _fmt(value: float) -> str:
+    return f"{value:.4g}"
+
+
+def _obb(g: dict) -> tuple[list, list, list]:
+    """(centre, unit axes, half extents) of a box, pitched if it is a pitched ramp."""
+    centre = list(g["centre"])
+    half = [s / 2 for s in g["size"]]
+    axes = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    if geo.is_pitched_ramp(g):
+        theta = math.radians(g["pitch_deg"])
+        c, s = math.cos(theta), math.sin(theta)
+        if g["axis"] == "x":
+            axes = [[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]]
+        else:
+            axes = [[0.0, c, s], [1.0, 0.0, 0.0], [0.0, -s, c]]
+    return centre, axes, half
+
+
+def _dot(a, b) -> float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def _cross(a, b) -> list[float]:
+    return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+
+
+def _solids_overlap(a: dict, b: dict) -> bool:
+    """True when two boxes (pitched or not) share interior volume; touching faces do not."""
+    ca, aa, ha = _obb(a)
+    cb, ab, hb = _obb(b)
+    t = [y - x for x, y in zip(ca, cb)]
+    candidates = [*aa, *ab, *(_cross(x, y) for x in aa for y in ab)]
+    for axis in candidates:
+        norm = math.sqrt(_dot(axis, axis))
+        if norm <= 1e-12:
+            continue
+        length = [v / norm for v in axis]
+        ra = sum(h * abs(_dot(x, length)) for h, x in zip(ha, aa))
+        rb = sum(h * abs(_dot(x, length)) for h, x in zip(hb, ab))
+        if abs(_dot(t, length)) >= ra + rb - EPS:
+            return False
+    return True
+
+
+def _solids(world: dict) -> list[tuple[str, dict]]:
+    out = []
+    for g in world["geometry"]:
+        if geo.is_stepped_ramp(g):
+            out.extend((g["name"], s) for s in geo.stepped_ramp_steps(g))
+        else:
+            out.append((g["name"], g))
+    return out
+
+
+def _overlap_errors_04(world: dict) -> list[str]:
+    errors = []
+    solids = _solids(world)
+    reported = set()
+    for i, (na, a) in enumerate(solids):
+        for nb, b in solids[i + 1 :]:
+            if na == nb or (na, nb) in reported:
+                continue
+            if _solids_overlap(a, b):
+                errors.append(f"INVALID {na} overlaps {nb}")
+                reported.add((na, nb))
+    return errors
+
+
+def _floor_rects(world: dict) -> list[tuple[float, float, float, float]]:
+    return [geo.plan_footprint(g) for g in world["geometry"] if g["role"] == "floor"]
+
+
+def _rect_inside_floors(rect, floors) -> bool:
+    """The rectangle lies inside the union of floor rectangles (sampled on a grid)."""
+    x0, x1, y0, y1 = rect
+    n = 8
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x = x0 + (x1 - x0) * i / n
+            y = y0 + (y1 - y0) * j / n
+            if not any(
+                fx0 - EPS <= x <= fx1 + EPS and fy0 - EPS <= y <= fy1 + EPS
+                for fx0, fx1, fy0, fy1 in floors
+            ):
+                return False
+    return True
+
+
+def _raised_geometry_errors(world: dict) -> list[str]:
+    errors = []
+    d = world["dimensions"]
+    floors = _floor_rects(world)
+    for g in world["geometry"]:
+        role = g["role"]
+        if role not in geo.NEW_ROLES:
+            continue
+        name = g["name"]
+        if role in geo.RAISED_ROLES:
+            if abs(geo.bottom(g)) > EPS:
+                errors.append(
+                    f"INVALID {name}: {role} must stand on the floor, bottom at z = 0 "
+                    f"(bottom is z = {_fmt(geo.bottom(g))})"
+                )
+            if geo.top(g) >= d["wall_height"] - EPS:
+                errors.append(
+                    f"INVALID {name}: {role} top z = {_fmt(geo.top(g))} must be below "
+                    f"wall_height {_fmt(d['wall_height'])}"
+                )
+        elif geo.is_pitched_ramp(g):
+            pitch = g["pitch_deg"]
+            if abs(pitch) <= EPS or abs(pitch) > MAX_PITCH_DEG + EPS:
+                errors.append(
+                    f"INVALID {name}: ramp pitch_deg {_fmt(pitch)} out of bounds: "
+                    f"0 < |pitch_deg| <= {MAX_PITCH_DEG:g}"
+                )
+            zs = [p[2] for p in geo.pitched_ramp_corners(g)]
+            if min(zs) < -EPS:
+                errors.append(
+                    f"INVALID {name}: ramp extends below the floor, lowest point z = {_fmt(min(zs))}"
+                )
+            top_zs = [geo.pitched_ramp_height(g, p[0], p[1]) for p in geo.pitched_ramp_corners(g)]
+            high = max(z for z in top_zs if z is not None)
+            if high >= d["wall_height"] - EPS:
+                errors.append(
+                    f"INVALID {name}: ramp top z = {_fmt(high)} must be below "
+                    f"wall_height {_fmt(d['wall_height'])}"
+                )
+        elif geo.is_stepped_ramp(g):
+            if abs(geo.bottom(g)) > EPS:
+                errors.append(
+                    f"INVALID {name}: stepped ramp must stand on the floor, bottom at z = 0 "
+                    f"(bottom is z = {_fmt(geo.bottom(g))})"
+                )
+            if geo.top(g) >= d["wall_height"] - EPS:
+                errors.append(
+                    f"INVALID {name}: ramp top z = {_fmt(geo.top(g))} must be below "
+                    f"wall_height {_fmt(d['wall_height'])}"
+                )
+        if not _rect_inside_floors(geo.plan_footprint(g), floors):
+            errors.append(f"INVALID {name}: {role} must stand on the floor area")
+    return errors
+
+
+def _place_z(p: dict) -> float:
+    return p.get("z", 0.0)
+
+
+def _unsupported(world, x, y, z, tol) -> bool:
+    return geo.support_at(world, x, y, z, tol) is None
+
+
+def _surface_text(world, x, y) -> str:
+    heights = sorted({round(h, 6) for h, _ in geo.surface_heights(world, x, y)})
+    if not heights:
+        return "no floor, step or ramp surface there"
+    return "surface heights there: " + ", ".join(_fmt(h) for h in heights)
+
+
+def _elevation_errors(world: dict) -> list[str]:
+    """Places and routes of a 0.4 world lie on a walkable surface at their own z.
+
+    Heights match within 1 mm: ramps are pitched boxes whose edge positions involve
+    trigonometry, so authored coordinates are rounded.
+    """
+    errors = []
+    tol = SURFACE_TOL_M
+    for p in world["places"]:
+        name, kind = p["name"], p["type"]
+        if kind == "region":
+            z = _place_z(p)
+            if z < -EPS:
+                errors.append(f"INVALID {name}: region z = {_fmt(z)} must not be negative")
+                continue
+            (x0, x1), (y0, y1) = p["x"], p["y"]
+            bad = None
+            n = 6
+            for i in range(n + 1):
+                for j in range(n + 1):
+                    x = x0 + (x1 - x0) * i / n
+                    y = y0 + (y1 - y0) * j / n
+                    if _unsupported(world, x, y, z, tol):
+                        bad = (x, y)
+                        break
+                if bad:
+                    break
+            if bad:
+                errors.append(
+                    f"INVALID {name}: region at z = {_fmt(z)} is not supported by a surface at "
+                    f"({_fmt(bad[0])}, {_fmt(bad[1])}); {_surface_text(world, *bad)}"
+                )
+            continue
+        if kind == "pose":
+            pts = [p["position"]]
+        elif kind == "segment":
+            pts = [*p["points"], p["reference"]]
+        else:
+            pts = list(p["points"])
+        for x, y, z in pts:
+            if z < -EPS:
+                errors.append(f"INVALID {name}: z = {_fmt(z)} must not be negative")
+            elif _unsupported(world, x, y, z, tol):
+                errors.append(
+                    f"INVALID {name}: point ({_fmt(x)}, {_fmt(y)}, {_fmt(z)}) is not on a "
+                    f"supporting surface; {_surface_text(world, x, y)}"
+                )
+        if kind == "polyline":
+            for a, b in itertools.pairwise(pts):
+                if _dist(a, b) <= EPS:
+                    # A vertical leg straight up or down a step face, at the edge of a raised
+                    # surface: both ends are checked above; every height between is reachable.
+                    continue
+                steps = max(2, math.ceil(_dist(a, b) / 0.01))
+                for k in range(1, steps):
+                    t = k / steps
+                    x, y, z = (a[i] + (b[i] - a[i]) * t for i in range(3))
+                    if _unsupported(world, x, y, z, SURFACE_TOL_M):
+                        errors.append(
+                            f"INVALID {name}: route leg from ({_fmt(a[0])}, {_fmt(a[1])}) to "
+                            f"({_fmt(b[0])}, {_fmt(b[1])}) leaves the supporting surface at "
+                            f"({_fmt(x)}, {_fmt(y)}, {_fmt(z)}); {_surface_text(world, x, y)}"
+                        )
+                        break
+    return errors
+
+
+def feature_errors(world: dict) -> list[str]:
+    """livingproof-world/0.4 rules: raised and inclined geometry, overlaps, elevated places."""
+    return _raised_geometry_errors(world) + _overlap_errors_04(world) + _elevation_errors(world)
 
 
 def sha256(path: Path) -> str:
