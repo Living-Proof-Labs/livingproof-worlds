@@ -67,6 +67,9 @@ PALETTE = {
         "teal": "#0f766e",
         "amber": "#b45309",
         "spawn": "#1d4ed8",
+        "obstacle": "#9d174d",
+        "step": "#1d4ed8",
+        "ramp": "#0f766e",
     },
     "dark": {
         "bg": "#0d1117",
@@ -78,6 +81,9 @@ PALETTE = {
         "teal": "#2dd4bf",
         "amber": "#fbbf24",
         "spawn": "#60a5fa",
+        "obstacle": "#f472b6",
+        "step": "#93c5fd",
+        "ramp": "#5eead4",
     },
 }
 TEXT_ROLES = ["text", "muted", "teal", "amber", "spawn"]
@@ -87,11 +93,16 @@ LINE_ROLES = ["wall", "dim", "teal", "amber", "spawn"]
 FILL_ROLES = ["floor"]
 
 
-def _vars(theme: str) -> str:
-    return ";".join(f"--{k}:{v}" for k, v in PALETTE[theme].items())
+FEATURE_COLOURS = ("obstacle", "step", "ramp")
 
 
-def _style(mode: str) -> str:
+def _vars(theme: str, features: bool = False) -> str:
+    return ";".join(
+        f"--{k}:{v}" for k, v in PALETTE[theme].items() if features or k not in FEATURE_COLOURS
+    )
+
+
+def _style(mode: str, features: bool = False) -> str:
     rules = (
         "text{font-family:" + TEXT_FONT + ";fill:var(--text);font-size:" + f"{FS_LABEL}px" + "}"
         ".title{font-family:" + TITLE_FONT + ";font-size:" + f"{FS_TITLE}px" + "}"
@@ -107,13 +118,15 @@ def _style(mode: str) -> str:
         ".dim{stroke:var(--dim);stroke-width:1;fill:none}"
         ".axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}"
     )
+    if features:
+        rules += FEATURE_STYLE
     if mode == "auto":
         theme = (
-            ":root{" + _vars("light") + "}"
-            "@media (prefers-color-scheme: dark){:root{" + _vars("dark") + "}}"
+            ":root{" + _vars("light", features) + "}"
+            "@media (prefers-color-scheme: dark){:root{" + _vars("dark", features) + "}}"
         )
     else:
-        theme = ":root{" + _vars(mode) + "}"
+        theme = ":root{" + _vars(mode, features) + "}"
     return "<style>" + theme + rules + "</style>"
 
 
@@ -384,6 +397,14 @@ def _route(world: dict) -> dict:
 
 def _extent(world: dict) -> tuple[float, float, float, float]:
     boxes = world["geometry"]
+    if any(validate.geo.is_pitched_ramp(g) for g in boxes):
+        plans = [validate.geo.plan_footprint(g) for g in boxes]
+        return (
+            min(p[0] for p in plans),
+            max(p[1] for p in plans),
+            min(p[2] for p in plans),
+            max(p[3] for p in plans),
+        )
     return (
         min(g["centre"][0] - g["size"][0] / 2 for g in boxes),
         max(g["centre"][0] + g["size"][0] / 2 for g in boxes),
@@ -490,7 +511,13 @@ def layout_plan(world: dict) -> dict:
         ("OUT exit", '<line class="exit" x1="{x8}" y1="{y0}" x2="{x8}" y2="{y10}"/>'),
         ("spawn + yaw", '<circle class="spawn" cx="{x8}" cy="{ym}" r="4"/>'),
     ]
-    for label, shape in legend:
+    present = {g["role"] for g in world["geometry"]}
+    extra = [(role, FEATURE_LEGEND[role]) for role in FEATURE_LEGEND if role in present]
+    for label, shape in legend + extra:
+        width = 22 + text_width(label, FS_LABEL) + 18
+        if extra and lx + width > VIEW_W - PAD:
+            lx = PAD
+            y += 20
         body.append(
             shape.format(
                 x=f(lx, 1),
@@ -503,7 +530,7 @@ def layout_plan(world: dict) -> dict:
             )
         )
         text("legend " + label, lx + 22, y, label)
-        lx += 22 + text_width(label, FS_LABEL) + 18
+        lx += width
     # Room above the plan for a tag and a dimension beyond an exit or entrance at the top.
     top = y + 14 + 56
 
@@ -529,6 +556,8 @@ def layout_plan(world: dict) -> dict:
                 f'<rect class="wall" x="{f(x0, 1)}" y="{f(y0, 1)}" '
                 f'width="{f(sx * scale, 1)}" height="{f(sy * scale, 1)}"/>'
             )
+    if _has_features(world):
+        draw_features(world, body, boxes, text, px, py, scale, y)
     for r in regions:
         body.append(
             f'<rect class="passage" x="{f(px(r["x"][0]), 1)}" y="{f(py(r["y"][1]), 1)}" '
@@ -645,6 +674,29 @@ def layout_plan(world: dict) -> dict:
         )
         text("spawn " + p["name"], lx, label_row, label)
         label_row += FS_LABEL + 8
+    # livingproof-world/0.4 feature key: one line per new geometry item and elevated place.
+    key = feature_key(world)
+    if key:
+        label_row += 10
+        text(
+            "feature key title",
+            PAD,
+            label_row,
+            "Raised and inclined geometry (heights above the floor top, z = 0)",
+            cls="muted",
+        )
+        label_row += FS_LABEL + 6
+        for i, (role, line) in enumerate(key):
+            col = i % 2
+            if i and col == 0:
+                label_row += FS_LABEL + 6
+            kx = PAD + col * (VIEW_W - 2 * PAD) / 2
+            shape = FEATURE_LEGEND.get(
+                role, '<rect class="elevated" x="{x}" y="{y0}" width="16" height="8"/>'
+            )
+            body.append(shape.format(x=f(kx, 1), y0=f(label_row - 9, 1)))
+            text("feature key " + line, kx + 22, label_row, line)
+        label_row += FS_LABEL + 8
     # Footer: axis glyph and the route length.
     ay = label_row + 28
     ax = PAD + 4
@@ -669,6 +721,12 @@ def layout_plan(world: dict) -> dict:
     return {"body": body, "boxes": boxes, "height": math.ceil(ay + 4 + PAD)}
 
 
+def _has_features(world: dict) -> bool:
+    return any(g.get("role") in validate.geo.NEW_ROLES for g in world["geometry"]) or any(
+        p.get("z", 0.0) > 0 for p in world["places"]
+    )
+
+
 def render_svg(world: dict, mode: str = "auto") -> str:
     lay = layout(world)
     sid = f"{world['id']}-{world['content_version'].replace('.', '-')}"
@@ -684,7 +742,7 @@ def render_svg(world: dict, mode: str = "auto") -> str:
             f"{esc(world['content_version'])}: top-down diagram</title>"
         ),
         f'<desc id="{sid}-desc">{esc(describe(world))}</desc>',
-        _style(mode),
+        _style(mode, _has_features(world)),
         *lay["body"],
         "</svg>",
     ]
@@ -806,7 +864,7 @@ def readme_section_errors(text: str) -> list[str]:
 
 def outputs(directory: Path) -> dict[str, str]:
     world = json.loads((directory / "world.json").read_text())
-    if world["format"] == "livingproof-world/0.3":
+    if world["format"] in ("livingproof-world/0.3", validate.FORMAT_04):
         from render_traversals import outputs as neutral_outputs
 
         return neutral_outputs(world, directory)
@@ -843,6 +901,185 @@ def check(directories: list[Path]) -> list[str]:
 
 def world_dirs() -> list[Path]:
     return [p.parent for p in validate.world_files()]
+
+
+# --- livingproof-world/0.4 geometry overlay ---------------------------------------------
+
+FEATURE_STYLE = (
+    ".threshold{fill:url(#hatch-threshold);stroke:var(--amber);stroke-width:1.5}"
+    ".coaming{fill:url(#hatch-coaming);stroke:var(--amber);stroke-width:2.5}"
+    ".obstacle{fill:url(#hatch-obstacle);stroke:var(--obstacle);stroke-width:1.5}"
+    ".step{fill:var(--step);fill-opacity:.35;stroke:var(--step);stroke-width:1.5}"
+    ".ramp{fill:url(#hatch-ramp);stroke:var(--ramp);stroke-width:1.5}"
+    ".slope{stroke:var(--ramp);stroke-width:2;fill:none}.slopehead{fill:var(--ramp)}"
+    ".flabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px;"
+    "stroke-linejoin:round}"
+    ".elevated{fill:var(--step);fill-opacity:.12;stroke:var(--step);stroke-dasharray:3 3}"
+)
+FEATURE_LEGEND = {
+    "threshold": '<rect class="threshold" x="{x}" y="{y0}" width="16" height="8"/>',
+    "coaming": '<rect class="coaming" x="{x}" y="{y0}" width="16" height="8"/>',
+    "obstacle": '<rect class="obstacle" x="{x}" y="{y0}" width="16" height="8"/>',
+    "step": '<rect class="step" x="{x}" y="{y0}" width="16" height="8"/>',
+    "ramp": '<rect class="ramp" x="{x}" y="{y0}" width="16" height="8"/>',
+}
+
+
+def _feature_defs() -> str:
+    def hatch(pid, colour, lines):
+        return (
+            f'<pattern id="{pid}" patternUnits="userSpaceOnUse" width="6" height="6">'
+            f'<rect width="6" height="6" fill="var(--bg)"/>{lines.format(c=colour)}</pattern>'
+        )
+
+    return (
+        "<defs>"
+        + hatch(
+            "hatch-threshold",
+            "var(--amber)",
+            '<path d="M0,6 L6,0" stroke="{c}" stroke-width="1.5"/>',
+        )
+        + hatch(
+            "hatch-coaming",
+            "var(--amber)",
+            '<path d="M0,6 L6,0 M0,0 L6,6" stroke="{c}" stroke-width="1.5"/>',
+        )
+        + hatch(
+            "hatch-obstacle",
+            "var(--obstacle)",
+            '<path d="M0,3 L6,3" stroke="{c}" stroke-width="1.5"/>',
+        )
+        + hatch(
+            "hatch-ramp",
+            "var(--ramp)",
+            '<path d="M3,0 L3,6" stroke="{c}" stroke-width="1" stroke-opacity=".6"/>',
+        )
+        + "</defs>"
+    )
+
+
+def _height_label(g: dict) -> str:
+    role = g["role"]
+    if validate.geo.is_pitched_ramp(g):
+        sign = "+" if g["pitch_deg"] > 0 else "-"
+        return f"{g['name']} ramp {f(abs(g['pitch_deg']), 1)}° up {sign}{g['axis']}"
+    if validate.geo.is_stepped_ramp(g):
+        return f"{g['name']} stepped ramp ×{g['steps']} up {g['uphill']}{g['axis']}"
+    return f"{g['name']} {role} h {f(validate.geo.top(g))} m"
+
+
+def draw_features(world, body, boxes, text, px, py, scale, legend_y) -> None:
+    """Draw 0.4 thresholds, coamings, obstacles, steps, ramps and elevated regions."""
+    geo = validate.geo
+    features = [g for g in world["geometry"] if g["role"] in geo.NEW_ROLES]
+    if not features and not any(p.get("z", 0.0) > 0 for p in world["places"]):
+        return
+    body.insert(0, _feature_defs())
+    for p in world["places"]:
+        if p["type"] == "region" and p.get("z", 0.0) > 0:
+            body.append(
+                f'<rect class="elevated" x="{f(px(p["x"][0]), 1)}" y="{f(py(p["y"][1]), 1)}" '
+                f'width="{f((p["x"][1] - p["x"][0]) * scale, 1)}" '
+                f'height="{f((p["y"][1] - p["y"][0]) * scale, 1)}"/>'
+            )
+    for g in features:
+        x0, x1, y0, y1 = geo.plan_footprint(g)
+        if geo.is_stepped_ramp(g):
+            steps = geo.stepped_ramp_steps(g)
+            n = len(steps)
+            for k, s in enumerate(steps):
+                sx0, sx1, sy0, sy1 = geo.plan_footprint(s)
+                body.append(
+                    f'<rect class="ramp" fill-opacity="{f(0.25 + 0.75 * (k + 1) / n)}" '
+                    f'x="{f(px(sx0), 1)}" y="{f(py(sy1), 1)}" '
+                    f'width="{f((sx1 - sx0) * scale, 1)}" height="{f((sy1 - sy0) * scale, 1)}"/>'
+                )
+        else:
+            cls = "ramp" if g["role"] == "ramp" else g["role"]
+            body.append(
+                f'<rect class="{cls}" data-role="{g["role"]}" x="{f(px(x0), 1)}" y="{f(py(y1), 1)}" '
+                f'width="{f((x1 - x0) * scale, 1)}" height="{f((y1 - y0) * scale, 1)}"/>'
+            )
+        if g["role"] == "ramp":
+            # Slope arrow pointing uphill.
+            if geo.is_pitched_ramp(g):
+                sign = 1 if g["pitch_deg"] > 0 else -1
+                axis = g["axis"]
+            else:
+                sign = 1 if g["uphill"] == "+" else -1
+                axis = g["axis"]
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            ux, uy = (sign, 0) if axis == "x" else (0, sign)
+            span = (x1 - x0) if axis == "x" else (y1 - y0)
+            half = max(span * scale * 0.35, 8)
+            ax, ay = px(cx) - ux * half, py(cy) + uy * half
+            bx, by = px(cx) + ux * half, py(cy) - uy * half
+            body.append(
+                f'<line class="slope" x1="{f(ax, 1)}" y1="{f(ay, 1)}" x2="{f(bx, 1)}" y2="{f(by, 1)}"/>'
+            )
+            nx, ny = -uy, -ux
+            hx, hy = ux, -uy
+            head = [
+                (bx + 6 * hx, by + 6 * hy),
+                (bx - 4 * hx + 4 * nx, by - 4 * hy + 4 * ny),
+                (bx - 4 * hx - 4 * nx, by - 4 * hy - 4 * ny),
+            ]
+            body.append(
+                '<polygon class="slopehead" points="'
+                + " ".join(f"{f(a, 1)},{f(b, 1)}" for a, b in head)
+                + '"/>'
+            )
+        if g["role"] in ("obstacle", "step"):
+            # Short tag inside the footprint; the full description is in the feature key.
+            tag = f"h {f(geo.top(g))}"
+            if (x1 - x0) * scale >= text_width(tag, 11) + 4 and (y1 - y0) * scale >= 14:
+                text(
+                    "feature " + g["name"],
+                    px((x0 + x1) / 2),
+                    py((y0 + y1) / 2) + 4,
+                    tag,
+                    11,
+                    "middle",
+                    "flabel",
+                )
+
+
+def feature_key(world: dict) -> list[tuple[str, str]]:
+    """(role, text) lines describing every 0.4 feature and elevated place."""
+    geo = validate.geo
+    lines = []
+    for g in world["geometry"]:
+        if g["role"] not in geo.NEW_ROLES:
+            continue
+        if geo.is_pitched_ramp(g):
+            sign = "+" if g["pitch_deg"] > 0 else "-"
+            zs = [geo.pitched_ramp_height(g, p[0], p[1]) for p in geo.pitched_ramp_corners(g)]
+            zs = [z for z in zs if z is not None]
+            detail = (
+                f"pitched ramp {f(abs(g['pitch_deg']), 1)}° rising toward {sign}{g['axis']}, "
+                f"top z {f(min(zs))} to {f(max(zs))} m"
+            )
+        elif geo.is_stepped_ramp(g):
+            detail = (
+                f"stepped ramp, {g['steps']} steps rising toward {g['uphill']}{g['axis']}, "
+                f"top z {f(geo.top(g))} m"
+            )
+        else:
+            sx, sy, _ = g["size"]
+            detail = f"{g['role']} {f(sx)} x {f(sy)} m, top z {f(geo.top(g))} m"
+        lines.append((g["role"], f"{g['name']}: {detail}"))
+    for p in world["places"]:
+        if p["type"] == "region":
+            z = p.get("z", 0.0)
+        elif p["type"] == "pose":
+            z = p["position"][2]
+        elif p["type"] == "segment":
+            z = p["reference"][2]
+        else:
+            z = max(pt[2] for pt in p["points"])
+        if z > 0:
+            lines.append(("elevated", f"{p['name']}: {p['type']} on a raised surface, z {f(z)} m"))
+    return lines
 
 
 def main(argv: list[str] | None = None) -> int:

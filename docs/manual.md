@@ -33,6 +33,14 @@ and floor edges, one of which is the scenario's exit. See
 [corner hallway 0.3.0](../worlds/hallway-corner/0.3.0/README.md). Directories released
 before boundaries existed stay byte-identical.
 
+## World format 0.4
+
+[World format 0.4](../README.md#world-format-04-thresholds-coamings-obstacles-steps-and-ramps)
+adds the `threshold`, `coaming`, `obstacle`, `step` and `ramp` geometry roles and lets
+places, regions and routes sit on raised surfaces. Its contract is
+[`schema/world-0.4.schema.json`](../schema/world-0.4.schema.json). Formats 0.1 to 0.3 and
+every released world are unchanged.
+
 ## Contribute, help and license
 
 Follow the repository [agent instructions](../AGENTS.md) and

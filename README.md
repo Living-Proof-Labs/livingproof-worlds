@@ -211,3 +211,80 @@ fixture for both directions, with neutral endpoints and explicit traversal
 references. It consumes robot-capability-specs v2.4.0, contract revision 0.4.0.
 The existing 0.1.0 content remains unchanged. See the
 [reusable simple worlds authoring guidance](https://docs.livingprooflabs.com/collaboration-guidelines/docs/developer-interface.html#reusable-simple-worlds).
+
+
+## World format 0.4: thresholds, coamings, obstacles, steps and ramps
+
+[`schema/world-0.4.schema.json`](schema/world-0.4.schema.json) defines
+`livingproof-world/0.4` ([#116](https://github.com/Living-Proof-Labs/livingproof-worlds/issues/116)).
+It is `livingproof-world/0.3` (neutral traversals and trial boundaries) plus raised and
+inclined geometry for practical building and factory hazards: doorway thresholds and
+ship coamings, crates and pallets, stairs and landings, and ramps. Formats 0.1, 0.2 and
+0.3 are unchanged, and every released world stays valid against its own format. The
+schemas and the reference geometry helpers in `livingproof_worlds/geometry.py` ship in
+the wheel under `livingproof_worlds/schema/`.
+
+### Geometry roles
+
+Every geometry item keeps `name`, `type`, `role`, `centre` and `size`. `floor` and
+`wall` are exactly as in 0.3.
+
+| Role | Shape | Rules |
+| --- | --- | --- |
+| `threshold` | axis-aligned `box`, a low box across a passage | bottom at `z = 0`, top below `wall_height`, on the floor area |
+| `coaming` | same shape as `threshold`; names a raised sill such as a ship doorway coaming | same rules as `threshold` |
+| `obstacle` | axis-aligned `box` on the floor (crate, pallet, debris, cable tray) | same rules as `threshold` |
+| `step` | axis-aligned `box` whose top is below `wall_height` (stair tread, landing, low floor hazard) | same rules as `threshold`; its top is a walkable surface |
+| `ramp`, `type: "box"` | pitched box | adds `axis` (`"x"` or `"y"`) and `pitch_deg` |
+| `ramp`, `type: "steps"` | stepped ramp | adds `axis`, `steps` (integer ≥ 2) and `uphill` (`"+"` or `"-"`) |
+
+`threshold` and `coaming` are separate role names with identical geometry, so contact
+channels can tell a coaming from an ordinary threshold while simulators build both the
+same way.
+
+**Pitched ramp.** `size` is `[length, width, thickness]` along the box's own axes before
+pitching: `length` along `axis`, `width` across it, `thickness` normal to the top face.
+The box is pitched by `pitch_deg` about the horizontal axis perpendicular to `axis`;
+positive `pitch_deg` raises the `+axis` end, negative lowers it. `0 < |pitch_deg| ≤ 45`.
+`centre` is the centre of the pitched box. For `axis: "x"` a local point `(u, v, w)`
+maps to `(cx + u·cos θ − w·sin θ, cy + v, cz + u·sin θ + w·cos θ)`; for `axis: "y"` to
+`(cx + v, cy + u·cos θ − w·sin θ, cz + u·sin θ + w·cos θ)`. The whole box must stay at or
+above `z = 0`, and its top below `wall_height`. MuJoCo can use the box with a pitch
+rotation; Gazebo can use the same pose.
+
+**Stepped ramp.** `centre`/`size` is the axis-aligned extent of a staircase of `steps`
+equal steps standing on `z = 0`. Step `k` (1..n), counted from the low end, has top
+`k · size_z / n` and runs `run / n` along `axis`; `"+"` rises toward `+axis`.
+
+No two solids may overlap (touching faces are allowed), and every new item must stand on
+the floor area.
+
+### Elevated places and routes
+
+In 0.4 the `z` of place points is the height of the surface the place sits on:
+
+- segment points and reference, polyline points and pose positions must lie on a
+  walkable surface at their `z` (a floor top at 0, a `step` top, or a ramp top), within 1 mm;
+- a region may declare `z` (default 0); the whole rectangle must lie on a flat surface at
+  that height, such as a landing;
+- route legs must stay on the supporting surface, except a vertical leg (same `x` and
+  `y`, different `z`) straight up or down a step face;
+- thresholds, coamings, obstacles and walls are not surfaces a place can sit on.
+
+`livingproof_worlds.geometry.support_at` and `surface_heights` implement these checks.
+
+### Diagrams
+
+0.4 worlds render one SVG per traversal, like 0.3. Thresholds use amber diagonal
+hatching, coamings amber cross-hatching, obstacles pink horizontal hatching, steps a
+blue fill with their top height, and ramps teal vertical hatching with an arrow pointing
+uphill (stepped ramps are drawn step by step, darker as they rise). Elevated regions are
+outlined with a dotted blue border. A key under the plan lists every feature with its
+size, height, pitch or step count. Diagrams of released 0.1–0.3 worlds are unchanged.
+
+### Migration and compatibility
+
+A 0.3 world becomes 0.4 by changing `format` to `livingproof-world/0.4`; nothing else
+changes. New roles or a region `z` in a 0.1, 0.2 or 0.3 world fail validation. Unknown
+roles fail with `UNSUPPORTED`, malformed geometry with `INVALID`. Valid and invalid
+examples are in [`tests/fixtures/worlds-0.4/`](tests/fixtures/worlds-0.4/).

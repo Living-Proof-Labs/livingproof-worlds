@@ -1,0 +1,731 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Living-Proof-Labs/livingproof-worlds/schema/world-0.4.schema.json",
+  "title": "Living Proof Labs world, format livingproof-world/0.4",
+  "description": "livingproof-world/0.3 extended with raised and inclined geometry for real-world building and factory hazards: threshold and coaming boxes across a passage, obstacle boxes on the floor, step boxes with a top below wall height, and ramps as boxes pitched about one horizontal axis. Places may declare the height z of the surface they sit on, so places and routes can lie above z = 0 on a step, landing or ramp. Every object is closed: unknown fields, geometry types, roles and place types are rejected, never ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "id",
+    "content_version",
+    "title",
+    "description",
+    "specification",
+    "units",
+    "frame",
+    "dimensions",
+    "geometry",
+    "places",
+    "boundaries",
+    "tolerances",
+    "provenance",
+    "license",
+    "traversals"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "boundaries"
+        ]
+      },
+      "then": {
+        "properties": {
+          "specification": {
+            "properties": {
+              "world_contract_revision": {
+                "const": "0.5.0"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "dimensions": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "length"
+                ]
+              },
+              {
+                "required": [
+                  "exterior_width"
+                ]
+              }
+            ]
+          }
+        },
+        "frame": {
+          "properties": {
+            "axes": {
+              "properties": {
+                "z": {
+                  "const": "up"
+                }
+              }
+            },
+            "pose": {
+              "const": "position (x, y, z) plus yaw in degrees, positive about +z"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "interval": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "pitch": {
+      "type": "number",
+      "minimum": -45,
+      "maximum": 45,
+      "$comment": "Degrees; positive raises the +axis end of the ramp. Must not be 0 (a flat box is a step; the validator refuses it), at most 45 in magnitude."
+    },
+    "axis": {
+      "enum": [
+        "x",
+        "y"
+      ],
+      "$comment": "The horizontal world axis the ramp runs along."
+    }
+  },
+  "properties": {
+    "format": {
+      "const": "livingproof-world/0.4"
+    },
+    "id": {
+      "$ref": "#/$defs/name"
+    },
+    "content_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "tag",
+        "commit",
+        "document_revision",
+        "world_contract_revision"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "document_revision": {
+          "enum": [
+            "0.4.0",
+            "0.5.0"
+          ]
+        },
+        "world_contract_revision": {
+          "enum": [
+            "0.4.0",
+            "0.5.0"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "document_revision": {
+              "const": "0.4.0"
+            },
+            "world_contract_revision": {
+              "const": "0.4.0"
+            }
+          }
+        },
+        {
+          "properties": {
+            "document_revision": {
+              "const": "0.5.0"
+            },
+            "world_contract_revision": {
+              "const": "0.5.0"
+            }
+          }
+        }
+      ],
+      "$comment": "The document revision and the world contract revision move together: 0.4.0 with 0.4.0, 0.5.0 with 0.5.0."
+    },
+    "units": {
+      "const": "m"
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handedness",
+        "origin",
+        "axes",
+        "pose"
+      ],
+      "properties": {
+        "handedness": {
+          "const": "right"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "x": {
+              "type": "string"
+            },
+            "y": {
+              "type": "string"
+            },
+            "z": {
+              "type": "string"
+            }
+          }
+        },
+        "pose": {
+          "type": "string"
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clear_width",
+        "wall_height",
+        "wall_thickness",
+        "floor_thickness"
+      ],
+      "properties": {
+        "clear_width": {
+          "$ref": "#/$defs/positive"
+        },
+        "length": {
+          "$ref": "#/$defs/positive"
+        },
+        "wall_height": {
+          "$ref": "#/$defs/positive"
+        },
+        "wall_thickness": {
+          "$ref": "#/$defs/positive"
+        },
+        "exterior_width": {
+          "$ref": "#/$defs/positive"
+        },
+        "floor_thickness": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "geometry": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$comment": "floor and wall as in 0.3. threshold, coaming, obstacle and step are axis-aligned boxes standing on the floor (bottom at z = 0). threshold and coaming are the same shape; coaming names a raised sill such as a ship doorway. A ramp is either a pitched box (type box, axis, pitch_deg; size is its size along its own axes before pitching, the first size component along axis) or a stepped ramp (type steps, axis, steps: size is the outer extent of the staircase of that many equal steps).",
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "role",
+              "centre",
+              "size"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "box"
+              },
+              "role": {
+                "enum": [
+                  "floor",
+                  "wall"
+                ]
+              },
+              "centre": {
+                "$ref": "#/$defs/vec3"
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/positive"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "role",
+              "centre",
+              "size"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "box"
+              },
+              "role": {
+                "enum": [
+                  "threshold",
+                  "coaming",
+                  "obstacle",
+                  "step"
+                ]
+              },
+              "centre": {
+                "$ref": "#/$defs/vec3"
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/positive"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "role",
+              "centre",
+              "size",
+              "axis",
+              "pitch_deg"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "box"
+              },
+              "role": {
+                "const": "ramp"
+              },
+              "centre": {
+                "$ref": "#/$defs/vec3"
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/positive"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "axis": {
+                "$ref": "#/$defs/axis"
+              },
+              "pitch_deg": {
+                "$ref": "#/$defs/pitch"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "type",
+              "role",
+              "centre",
+              "size",
+              "axis",
+              "steps",
+              "uphill"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "steps"
+              },
+              "role": {
+                "const": "ramp"
+              },
+              "centre": {
+                "$ref": "#/$defs/vec3"
+              },
+              "size": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/positive"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "axis": {
+                "$ref": "#/$defs/axis"
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "uphill": {
+                "enum": [
+                  "+",
+                  "-"
+                ],
+                "$comment": "Which way along axis the stepped ramp rises: + toward +axis, - toward -axis."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "places": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "segment",
+              "region",
+              "polyline",
+              "pose"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "required": [
+              "points",
+              "reference"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "segment"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "reference": {
+                "$ref": "#/$defs/vec3"
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "region"
+              },
+              "x": {
+                "$ref": "#/$defs/interval"
+              },
+              "y": {
+                "$ref": "#/$defs/interval"
+              },
+              "z": {
+                "type": "number",
+                "minimum": 0,
+                "$comment": "Height of the surface the region lies on. Omitted means z = 0."
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "required": [
+              "points"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "polyline"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "minItems": 2
+              }
+            }
+          },
+          {
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "yaw_deg"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "type": {
+                "const": "pose"
+              },
+              "position": {
+                "$ref": "#/$defs/vec3"
+              },
+              "yaw_deg": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "boundaries": {
+      "description": "The closed region a trial is locked to, on the floor plane (z = 0) in the world frame. Edge i runs from vertices[i] to vertices[(i + 1) % n], counterclockwise seen from +z, so the region is on the left of every edge. Each edge is named and is either a wall (the inner face of a wall box) or a floor-edge (an open edge of the floor). An endpoint segment the world names, such as entrance and exit or a traversal's from and finish, has a floor-edge of the same name. A runner ends the trial when the robot's base position, projected on the floor, crosses an edge out of the region.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vertices",
+        "edges"
+      ],
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/vec2"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "kind"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "kind": {
+                "enum": [
+                  "wall",
+                  "floor-edge"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "tolerances": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "distance_m",
+        "angle_deg"
+      ],
+      "properties": {
+        "distance_m": {
+          "$ref": "#/$defs/positive"
+        },
+        "angle_deg": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authors",
+        "method",
+        "assets"
+      ],
+      "properties": {
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "source",
+              "license",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "traversals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "from",
+          "start",
+          "route",
+          "finish"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "from": {
+            "$ref": "#/$defs/name"
+          },
+          "start": {
+            "$ref": "#/$defs/name"
+          },
+          "route": {
+            "$ref": "#/$defs/name"
+          },
+          "finish": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    }
+  }
+}
