@@ -24,7 +24,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.8.17-development@sha256:cfa0d19fb81505219bcd237c6aa748321de43a2b64eacb9d69eacf0b2ed53072
+      image: ghcr.io/living-proof-labs/livingproof:17.9.4-development@sha256:25859b29d0e850d62fe737c9dd3ea8d9f447c5ad67b7c20208127696ec3c2905
       options: --user root
     defaults:
       run:
@@ -68,7 +68,7 @@ jobs:
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.24
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.25
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
@@ -107,7 +107,7 @@ jobs:
           persist-credentials: false
       - name: Verify
         id: verify
-        uses: Living-Proof-Labs/verify-action@56b2dcdeecf5aa59bbacf2f4859a95e0ae167c45 # v2.0.12
+        uses: Living-Proof-Labs/verify-action@c82c02332cccecd41748a7b90430c3556ba02ed5 # v2.0.15
         with:
           # The commit checked out above; on a pull request github.sha is a temporary merge commit.
           commit: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -121,12 +121,12 @@ jobs:
           --world hallway-open --version 0.2.0
       - name: Save results
         id: results
-        uses: Living-Proof-Labs/livingproof-results-github-actions@3ec5c61be64e3cfdddcc6b953da879c49ea67f96 # v4.8.1
+        uses: Living-Proof-Labs/livingproof-results-github-actions@d60f5a2276cf0dc974f33ec7bd8fc90ae2d01049 # v4.8.2
         with:
           source: ${{ runner.temp }}/livingproof-results
           run-id: ${{ steps.verify.outputs.run_id }}
       - name: Report
-        uses: Living-Proof-Labs/report-action@5e15c6b5564cdbd9891aec80c1e63a163804f3ba # v1.10.8
+        uses: Living-Proof-Labs/report-action@7225c74bb63d727bb4eed8a3e93c7ad60e356e84 # v1.10.9
         with:
           target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
           output: ${{ runner.temp }}/livingproof-report
@@ -177,7 +177,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.24
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.25
     with:
       draft-release: true
   package:
@@ -206,7 +206,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@b9bf3a65df2edfc8431492a0cb486e61b234a8f3 # v1.3.21
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@4897f7d5d774ea2b04b699b3ef89c17b020e1657 # v1.4.0
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -273,7 +273,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@b9bf3a65df2edfc8431492a0cb486e61b234a8f3 # v1.3.21
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@4897f7d5d774ea2b04b699b3ef89c17b020e1657 # v1.4.0
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}
