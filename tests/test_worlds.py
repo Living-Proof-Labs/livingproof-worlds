@@ -42,6 +42,12 @@ def test_every_world_validates():
         ROOT / "worlds/hallway-corner/0.3.0/world.json",
         WORLD_PATH,
         BOUNDED_PATH,
+        ROOT / "worlds/hallway-open/0.3.0/world.json",
+        ROOT / "worlds/hallway-open/0.4.0/world.json",
+        ROOT / "worlds/hallway-open/0.5.0/world.json",
+        ROOT / "worlds/hallway-open/0.6.0/world.json",
+        ROOT / "worlds/hallway-open/0.7.0/world.json",
+        ROOT / "worlds/hallway-open/0.8.0/world.json",
     ]
     assert validate.main() == 0
 
