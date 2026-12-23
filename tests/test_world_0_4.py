@@ -161,7 +161,23 @@ def test_released_world_bytes_are_unchanged_from_main():
             cwd=ROOT,
             capture_output=True,
         )
-        assert old.returncode == 0, rel
+        if old.returncode != 0:
+            # A content version added on this branch is new, not a changed released file.
+            assert (
+                subprocess.run(
+                    [
+                        "git",
+                        "cat-file",
+                        "-e",
+                        f"{base.stdout.strip()}:{Path(rel).parent.as_posix()}",
+                    ],
+                    check=False,
+                    cwd=ROOT,
+                    capture_output=True,
+                ).returncode
+                != 0
+            ), rel
+            continue
         assert (
             hashlib.sha256(old.stdout).hexdigest() == hashlib.sha256(path.read_bytes()).hexdigest()
         )

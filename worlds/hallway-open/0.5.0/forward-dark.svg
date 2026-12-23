@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" role="img" aria-labelledby="hallway-open-0-5-0-title hallway-open-0-5-0-desc">
+<title id="hallway-open-0-5-0-title">Open hallway with a 0.15 m tall, 0.10 m thick threshold across the passage — forward traversal, hallway-open 0.5.0: top-down diagram</title>
+<desc id="hallway-open-0-5-0-desc">Top-down diagram of hallway-open 0.5.0: a hallway 1.50 m clear between 0.15 m walls, along a 6.00 m route passage-centreline through (-3.00, 0.00), (3.00, 0.00). Entrance (IN) at (-3.00, 0.00), exit (OUT) at (3.00, 0.00). Region passage from x = -3.00 to 3.00 m, y = -0.50 to 0.50 m. Spawns: spawn-entrance at (-2.50, 0.00) yaw 0°; spawn-exit at (2.50, 0.00) yaw 180°.</desc>
+<style>:root{--bg:#0d1117;--text:#e2e8f0;--muted:#94a3b8;--wall:#94a3b8;--floor:#1e293b;--dim:#94a3b8;--teal:#2dd4bf;--amber:#fbbf24;--spawn:#60a5fa;--obstacle:#f472b6;--step:#93c5fd;--ramp:#5eead4}text{font-family:'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--text);font-size:12px}.title{font-family:'Instrument Serif', Georgia, 'Times New Roman', serif;font-size:18px}.muted{fill:var(--muted)}.dimtext{font-size:13px;fill:var(--muted)}.wall{fill:var(--wall)}.floor{fill:var(--floor)}.passage{fill:var(--teal);fill-opacity:.10;stroke:var(--teal);stroke-dasharray:6 4}.centre{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:2 4;fill:none}.entrance{fill:var(--teal)}.exit{stroke:var(--amber);stroke-width:6;stroke-dasharray:10 6}.tag-in{fill:var(--teal);font-weight:700}.tag-out{fill:var(--amber);font-weight:700}.spawn{fill:var(--spawn)}.yaw{fill:var(--spawn);stroke:var(--bg);stroke-width:3;paint-order:stroke;stroke-linejoin:round}.leader{stroke:var(--muted);stroke-width:1;fill:none}.dim{stroke:var(--dim);stroke-width:1;fill:none}.axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}.threshold{fill:url(#hatch-threshold);stroke:var(--amber);stroke-width:1.5}.coaming{fill:url(#hatch-coaming);stroke:var(--amber);stroke-width:2.5}.obstacle{fill:url(#hatch-obstacle);stroke:var(--obstacle);stroke-width:1.5}.step{fill:var(--step);fill-opacity:.35;stroke:var(--step);stroke-width:1.5}.ramp{fill:url(#hatch-ramp);stroke:var(--ramp);stroke-width:1.5}.slope{stroke:var(--ramp);stroke-width:2;fill:none}.slopehead{fill:var(--ramp)}.flabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}.elevated{fill:var(--step);fill-opacity:.12;stroke:var(--step);stroke-dasharray:3 3}</style>
+<defs><pattern id="hatch-threshold" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-coaming" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0 M0,0 L6,6" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-obstacle" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,3 L6,3" stroke="var(--obstacle)" stroke-width="1.5"/></pattern><pattern id="hatch-ramp" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M3,0 L3,6" stroke="var(--ramp)" stroke-width="1" stroke-opacity=".6"/></pattern></defs>
+<text class="title" x="16.0" y="34.0">Open hallway with a 0.15 m tall, 0.10 m thick threshold across the passage — forward traversal · hallway-open 0.5.0 · top view</text>
+<rect class="wall" x="16.0" y="51.0" width="16" height="8"/>
+<text x="38.0" y="60.0">wall</text>
+<rect class="passage" x="84.8" y="51.0" width="16" height="8"/>
+<text x="106.8" y="60.0">passage</text>
+<line class="centre" x1="175.2" y1="56.0" x2="191.2" y2="56.0"/>
+<text x="197.2" y="60.0">passage-centreline</text>
+<rect class="entrance" x="336.4" y="51.0" width="5" height="10"/>
+<text x="352.4" y="60.0">IN entrance</text>
+<line class="exit" x1="457.6" y1="51.0" x2="457.6" y2="61.0"/>
+<text x="471.6" y="60.0">OUT exit</text>
+<circle class="spawn" cx="555.2" cy="56.0" r="4"/>
+<text x="569.2" y="60.0">spawn + yaw</text>
+<rect class="threshold" x="666.4" y="51.0" width="16" height="8"/>
+<text x="688.4" y="60.0">threshold</text>
+<rect class="floor" x="120.0" y="130.0" width="560.0" height="168.0"/>
+<rect class="wall" x="120.0" y="130.0" width="560.0" height="14.0"/>
+<rect class="wall" x="120.0" y="284.0" width="560.0" height="14.0"/>
+<rect class="threshold" data-role="threshold" x="395.3" y="144.0" width="9.3" height="140.0"/>
+<rect class="passage" x="120.0" y="167.3" width="560.0" height="93.3"/>
+<text class="muted" text-anchor="middle" x="400.0" y="236.2">passage</text>
+<polyline class="centre" points="120.0,214.0 680.0,214.0"/>
+<polygon class="entrance" points="117.0,284.0 123.0,284.0 123.0,144.0 117.0,144.0"/>
+<text class="tag-in" text-anchor="end" x="110.0" y="218.2">IN</text>
+<line class="exit" x1="680.0" y1="284.0" x2="680.0" y2="144.0"/>
+<text class="tag-out" x="690.0" y="218.2">OUT</text>
+<line class="dim" x1="716.0" y1="284.0" x2="716.0" y2="144.0"/>
+<line class="dim" x1="711.0" y1="284.0" x2="721.0" y2="284.0"/>
+<line class="dim" x1="711.0" y1="144.0" x2="721.0" y2="144.0"/>
+<text class="dimtext" x="724.0" y="288.6">1.50 m clear</text>
+<polygon class="yaw" points="172.7,217.0 186.7,217.0 186.7,223.0 196.7,214.0 186.7,205.0 186.7,211.0 172.7,211.0"/>
+<circle class="spawn" cx="166.7" cy="214.0" r="6"/>
+<line class="leader" x1="166.7" y1="214.0" x2="166.7" y2="312.0"/>
+<text x="33.5" y="324.0">spawn-entrance (-2.50, 0.00) · yaw 0°</text>
+<polygon class="yaw" points="627.3,211.0 613.3,211.0 613.3,205.0 603.3,214.0 613.3,223.0 613.3,217.0 627.3,217.0"/>
+<circle class="spawn" cx="633.3" cy="214.0" r="6"/>
+<line class="leader" x1="633.3" y1="214.0" x2="633.3" y2="332.0"/>
+<text x="510.9" y="344.0">spawn-exit (2.50, 0.00) · yaw 180°</text>
+<text class="muted" x="16.0" y="374.0">Raised and inclined geometry (heights above the floor top, z = 0)</text>
+<rect class="threshold" x="16.0" y="383.0" width="16" height="8"/>
+<text x="38.0" y="392.0">threshold: threshold 0.10 x 1.50 m, top z 0.15 m</text>
+<line class="axis" x1="20.0" y1="440.0" x2="42.0" y2="440.0"/>
+<line class="axis" x1="20.0" y1="440.0" x2="20.0" y2="418.0"/>
+<polygon class="axishead" points="48.0,440.0 41.0,436.0 41.0,444.0"/>
+<polygon class="axishead" points="20.0,412.0 16.0,419.0 24.0,419.0"/>
+<text x="51.0" y="444.0">+x</text>
+<text x="27.0" y="416.0">+y</text>
+<text class="dimtext" text-anchor="middle" x="400.0" y="444.0">passage-centreline: 6.00 m from entrance to exit</text>
+</svg>
