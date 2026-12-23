@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 476" width="800" height="476" role="img" aria-labelledby="floor-uneven-0-1-0-title floor-uneven-0-1-0-desc">
+<title id="floor-uneven-0-1-0-title">Straight corridor with uneven floor bumps and scattered debris — forward traversal, floor-uneven 0.1.0: top-down diagram</title>
+<desc id="floor-uneven-0-1-0-desc">Top-down diagram of floor-uneven 0.1.0: 9 hallways 1.50 m clear between 0.15 m walls, along a 6.00 m route passage-centreline through (-3.00, 0.00), (-1.20, 0.00), (-1.20, 0.00), (-0.60, 0.00), (-0.60, 0.00), (0.30, 0.00), (0.30, 0.00), (0.90, 0.00), (0.90, 0.00), (3.00, 0.00). Entrance (IN) at (-3.00, 0.00), exit (OUT) at (3.00, 0.00). Spawns: spawn-entrance at (-2.50, 0.00) yaw 0°.</desc>
+<style>:root{--bg:#ffffff;--text:#0f172a;--muted:#475569;--wall:#475569;--floor:#f1f5f9;--dim:#475569;--teal:#0f766e;--amber:#b45309;--spawn:#1d4ed8;--obstacle:#9d174d;--step:#1d4ed8;--ramp:#0f766e}text{font-family:'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--text);font-size:12px}.title{font-family:'Instrument Serif', Georgia, 'Times New Roman', serif;font-size:18px}.muted{fill:var(--muted)}.dimtext{font-size:13px;fill:var(--muted)}.wall{fill:var(--wall)}.floor{fill:var(--floor)}.passage{fill:var(--teal);fill-opacity:.10;stroke:var(--teal);stroke-dasharray:6 4}.centre{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:2 4;fill:none}.entrance{fill:var(--teal)}.exit{stroke:var(--amber);stroke-width:6;stroke-dasharray:10 6}.tag-in{fill:var(--teal);font-weight:700}.tag-out{fill:var(--amber);font-weight:700}.spawn{fill:var(--spawn)}.yaw{fill:var(--spawn);stroke:var(--bg);stroke-width:3;paint-order:stroke;stroke-linejoin:round}.leader{stroke:var(--muted);stroke-width:1;fill:none}.dim{stroke:var(--dim);stroke-width:1;fill:none}.axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}.threshold{fill:url(#hatch-threshold);stroke:var(--amber);stroke-width:1.5}.coaming{fill:url(#hatch-coaming);stroke:var(--amber);stroke-width:2.5}.obstacle{fill:url(#hatch-obstacle);stroke:var(--obstacle);stroke-width:1.5}.step{fill:var(--step);fill-opacity:.35;stroke:var(--step);stroke-width:1.5}.ramp{fill:url(#hatch-ramp);stroke:var(--ramp);stroke-width:1.5}.slope{stroke:var(--ramp);stroke-width:2;fill:none}.slopehead{fill:var(--ramp)}.flabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}.elevated{fill:var(--step);fill-opacity:.12;stroke:var(--step);stroke-dasharray:3 3}</style>
+<defs><pattern id="hatch-threshold" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-coaming" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0 M0,0 L6,6" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-obstacle" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,3 L6,3" stroke="var(--obstacle)" stroke-width="1.5"/></pattern><pattern id="hatch-ramp" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M3,0 L3,6" stroke="var(--ramp)" stroke-width="1" stroke-opacity=".6"/></pattern></defs>
+<text class="title" x="16.0" y="34.0">Straight corridor with uneven floor bumps and scattered debris — forward traversal · floor-uneven 0.1.0 · top view</text>
+<rect class="wall" x="16.0" y="51.0" width="16" height="8"/>
+<text x="38.0" y="60.0">wall</text>
+<line class="centre" x1="84.8" y1="56.0" x2="100.8" y2="56.0"/>
+<text x="106.8" y="60.0">passage-centreline</text>
+<rect class="entrance" x="246.0" y="51.0" width="5" height="10"/>
+<text x="262.0" y="60.0">IN entrance</text>
+<line class="exit" x1="367.2" y1="51.0" x2="367.2" y2="61.0"/>
+<text x="381.2" y="60.0">OUT exit</text>
+<circle class="spawn" cx="464.8" cy="56.0" r="4"/>
+<text x="478.8" y="60.0">spawn + yaw</text>
+<rect class="obstacle" x="576.0" y="51.0" width="16" height="8"/>
+<text x="598.0" y="60.0">obstacle</text>
+<rect class="step" x="673.6" y="51.0" width="16" height="8"/>
+<text x="695.6" y="60.0">step</text>
+<rect class="floor" x="120.0" y="130.0" width="560.0" height="168.0"/>
+<rect class="wall" x="120.0" y="130.0" width="560.0" height="14.0"/>
+<rect class="wall" x="120.0" y="284.0" width="560.0" height="14.0"/>
+<rect class="step" data-role="step" x="288.0" y="144.0" width="56.0" height="140.0"/>
+<text class="flabel" text-anchor="middle" x="316.0" y="218.0">h 0.02</text>
+<rect class="step" data-role="step" x="428.0" y="144.0" width="56.0" height="140.0"/>
+<text class="flabel" text-anchor="middle" x="456.0" y="218.0">h 0.03</text>
+<rect class="obstacle" data-role="obstacle" x="237.6" y="250.4" width="16.8" height="16.8"/>
+<rect class="obstacle" data-role="obstacle" x="376.7" y="162.7" width="18.7" height="18.7"/>
+<rect class="obstacle" data-role="obstacle" x="515.7" y="246.7" width="20.5" height="18.7"/>
+<polyline class="centre" points="120.0,214.0 288.0,214.0 288.0,214.0 344.0,214.0 344.0,214.0 428.0,214.0 428.0,214.0 484.0,214.0 484.0,214.0 680.0,214.0"/>
+<polygon class="entrance" points="117.0,284.0 123.0,284.0 123.0,144.0 117.0,144.0"/>
+<text class="tag-in" text-anchor="end" x="110.0" y="218.2">IN</text>
+<line class="exit" x1="680.0" y1="284.0" x2="680.0" y2="144.0"/>
+<text class="tag-out" x="690.0" y="218.2">OUT</text>
+<line class="dim" x1="716.0" y1="284.0" x2="716.0" y2="144.0"/>
+<line class="dim" x1="711.0" y1="284.0" x2="721.0" y2="284.0"/>
+<line class="dim" x1="711.0" y1="144.0" x2="721.0" y2="144.0"/>
+<text class="dimtext" x="724.0" y="288.6">1.50 m clear</text>
+<polygon class="yaw" points="172.7,217.0 186.7,217.0 186.7,223.0 196.7,214.0 186.7,205.0 186.7,211.0 172.7,211.0"/>
+<circle class="spawn" cx="166.7" cy="214.0" r="6"/>
+<line class="leader" x1="166.7" y1="214.0" x2="166.7" y2="312.0"/>
+<text x="33.5" y="324.0">spawn-entrance (-2.50, 0.00) · yaw 0°</text>
+<text class="muted" x="16.0" y="354.0">Raised and inclined geometry (heights above the floor top, z = 0)</text>
+<rect class="step" x="16.0" y="363.0" width="16" height="8"/>
+<text x="38.0" y="372.0">bump-1: step 0.60 x 1.50 m, top z 0.02 m</text>
+<rect class="step" x="400.0" y="363.0" width="16" height="8"/>
+<text x="422.0" y="372.0">bump-2: step 0.60 x 1.50 m, top z 0.03 m</text>
+<rect class="obstacle" x="16.0" y="381.0" width="16" height="8"/>
+<text x="38.0" y="390.0">debris-1: obstacle 0.18 x 0.18 m, top z 0.06 m</text>
+<rect class="obstacle" x="400.0" y="381.0" width="16" height="8"/>
+<text x="422.0" y="390.0">debris-2: obstacle 0.20 x 0.20 m, top z 0.06 m</text>
+<rect class="obstacle" x="16.0" y="399.0" width="16" height="8"/>
+<text x="38.0" y="408.0">debris-3: obstacle 0.22 x 0.20 m, top z 0.08 m</text>
+<rect class="elevated" x="400.0" y="399.0" width="16" height="8"/>
+<text x="422.0" y="408.0">passage-centreline: polyline on a raised surface, z 0.03 m</text>
+<line class="axis" x1="20.0" y1="456.0" x2="42.0" y2="456.0"/>
+<line class="axis" x1="20.0" y1="456.0" x2="20.0" y2="434.0"/>
+<polygon class="axishead" points="48.0,456.0 41.0,452.0 41.0,460.0"/>
+<polygon class="axishead" points="20.0,428.0 16.0,435.0 24.0,435.0"/>
+<text x="51.0" y="460.0">+x</text>
+<text x="27.0" y="432.0">+y</text>
+<text class="dimtext" text-anchor="middle" x="400.0" y="460.0">passage-centreline: 6.00 m from entrance to exit</text>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "id": "ramp-ada",
+  "content_version": "0.1.0",
+  "files": {
+    "README.md": "ed52c8f3eb482e4b278bc5a11aefe8bba149d3976f92868e9280e627fc91d531",
+    "ascent-auto.svg": "5a3fa02a23e7adcb3ae49f0ec725f26bee49852cb02edb1685d594bca316e596",
+    "ascent-dark.svg": "d3f8922188961e4f31d245d27dc2b01c55a522a42577bde7a2aa3c1090880c7f",
+    "ascent-light.svg": "dc749ff0b02c130bf1091de0faeaa6d78d5d0e957d7dc6f6077ec93a3bcab582",
+    "descent-auto.svg": "9f7d53fa02b03ec1ad3a6fda47ee343cae3adc49740bf67375374508ac2989c2",
+    "descent-dark.svg": "1063930359180b4d2b0fda5cf8149fd673d66702a24e940357d151729c3b8a7a",
+    "descent-light.svg": "bfdb09fa50487a80d9bdea09142ba03aebbf6a2139cd5fb30749e8162b615f9b",
+    "notes.md": "860cb277c8ff62ddb89e191076eff54cd3bf33f9b5493a6a0a02f02e2bf135f3",
+    "world.json": "7c8dc6e97b0141d2dfda849da1bfa27bc8b51f3e553f75be5d2c7ea3173e0fe3"
+  }
+}
