@@ -24,7 +24,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.9.12-development@sha256:fbd0683a4a919c5d8df088e70fe5731ce8677ec3e1ef140e1277ff3f8cdc4e9e
+      image: ghcr.io/living-proof-labs/livingproof:17.9.13-development@sha256:503222fa5ce2888b5c28b8cc4841082e67a7963ce8fd328b6ebe3f74c28543cb
       options: --user root
     defaults:
       run:
@@ -68,7 +68,7 @@ jobs:
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.25
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.26
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
@@ -107,7 +107,7 @@ jobs:
           persist-credentials: false
       - name: Verify
         id: verify
-        uses: Living-Proof-Labs/verify-action@d8156da61053a6010d565b953eebcbf2eec15fa0 # v2.0.16
+        uses: Living-Proof-Labs/verify-action@ebc64bce94201ef0c9589e3a7c6b42a54ee64347 # v2.0.17
         with:
           # The commit checked out above; on a pull request github.sha is a temporary merge commit.
           commit: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -121,12 +121,12 @@ jobs:
           --world hallway-open --version 0.2.0
       - name: Save results
         id: results
-        uses: Living-Proof-Labs/livingproof-results-github-actions@217711b81e30d9f78c00c890e41d40591ec57489 # v4.8.5
+        uses: Living-Proof-Labs/livingproof-results-github-actions@62f26eb46c6446da795fbf2f20fa278c673f1ace # v4.8.6
         with:
           source: ${{ runner.temp }}/livingproof-results
           run-id: ${{ steps.verify.outputs.run_id }}
       - name: Report
-        uses: Living-Proof-Labs/report-action@81566edb56d775302613a72b0b8202fa17312296 # v1.10.12
+        uses: Living-Proof-Labs/report-action@fa69fd0958ca681b52a7ea645bbcbd6e3ebf7e9e # v1.10.13
         with:
           target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
           output: ${{ runner.temp }}/livingproof-report
@@ -177,7 +177,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.25
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.26
     with:
       draft-release: true
   package:
@@ -206,7 +206,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@0a24029c371def4a641e3b9d319dc7e378a5a2b4 # v1.4.3
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@e0d704d024f725ce8be9f5a9b5408290aa90be89 # v1.4.4
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -273,7 +273,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@0a24029c371def4a641e3b9d319dc7e378a5a2b4 # v1.4.3
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@e0d704d024f725ce8be9f5a9b5408290aa90be89 # v1.4.4
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}
@@ -471,7 +471,7 @@ jobs:
           test -f "${{ runner.temp }}/release-manual/index.html"
       - name: Assemble open PR previews
         id: assemble
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@4c5279cd00bd7f953b853715c785e4b9fa5ba313 # v2.9.2
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@72526b19bdb24ebd5d87cdf28276806cd0475caa # v2.9.3
         with:
           main-dir: ${{ runner.temp }}/release-manual
           preview-workflow: verify.yml
@@ -480,6 +480,6 @@ jobs:
       - name: Deploy verified manual
         if: steps.assemble.outputs.published == 'true'
         id: deployment
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@4c5279cd00bd7f953b853715c785e4b9fa5ba313 # v2.9.2
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@72526b19bdb24ebd5d87cdf28276806cd0475caa # v2.9.3
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
