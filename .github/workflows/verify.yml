@@ -24,7 +24,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.9.13-development@sha256:503222fa5ce2888b5c28b8cc4841082e67a7963ce8fd328b6ebe3f74c28543cb
+      image: ghcr.io/living-proof-labs/livingproof:17.9.15-development@sha256:9dfd9d440a578dfffd7efabb4c9b92cab8c236af553f175cdfeb6e98595ba66b
       options: --user root
     defaults:
       run:
@@ -121,7 +121,7 @@ jobs:
           --world hallway-open --version 0.2.0
       - name: Save results
         id: results
-        uses: Living-Proof-Labs/livingproof-results-github-actions@d96c43882b2301967e711446b01bad7f7228d12e # v4.8.8
+        uses: Living-Proof-Labs/livingproof-results-github-actions@964e697c8c783de113cd8aa8144c2e8c8c5635ba # v4.8.9
         with:
           source: ${{ runner.temp }}/livingproof-results
           run-id: ${{ steps.verify.outputs.run_id }}
@@ -244,7 +244,7 @@ jobs:
         working-directory: dist
         run: sha256sum --strict -c SHA256SUMS
       - name: Attach assets and publish draft release
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@66ab77373d36f16fee561e533158ee5815fb4543 # v10.0.55
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@7b207014d819155dd042c92a03f2674a0cce5d09 # v10.0.56
         with:
           asset-policy: strict
           tag: ${{ needs.release.outputs.git-tag }}
@@ -471,7 +471,7 @@ jobs:
           test -f "${{ runner.temp }}/release-manual/index.html"
       - name: Assemble open PR previews
         id: assemble
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@72526b19bdb24ebd5d87cdf28276806cd0475caa # v2.9.3
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@706cbb547971a96ad7423bf88f48a6564dc874a8 # v2.9.4
         with:
           main-dir: ${{ runner.temp }}/release-manual
           preview-workflow: verify.yml
@@ -480,6 +480,6 @@ jobs:
       - name: Deploy verified manual
         if: steps.assemble.outputs.published == 'true'
         id: deployment
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@72526b19bdb24ebd5d87cdf28276806cd0475caa # v2.9.3
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@706cbb547971a96ad7423bf88f48a6564dc874a8 # v2.9.4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
