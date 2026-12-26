@@ -68,7 +68,7 @@ jobs:
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.26
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.27
     with:
       replay-tag: ${{ inputs.release_tag || '' }}
   manual:
@@ -121,7 +121,7 @@ jobs:
           --world hallway-open --version 0.2.0
       - name: Save results
         id: results
-        uses: Living-Proof-Labs/livingproof-results-github-actions@62f26eb46c6446da795fbf2f20fa278c673f1ace # v4.8.6
+        uses: Living-Proof-Labs/livingproof-results-github-actions@d96c43882b2301967e711446b01bad7f7228d12e # v4.8.8
         with:
           source: ${{ runner.temp }}/livingproof-results
           run-id: ${{ steps.verify.outputs.run_id }}
@@ -177,7 +177,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.26
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.27
     with:
       draft-release: true
   package:
@@ -206,7 +206,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@e0d704d024f725ce8be9f5a9b5408290aa90be89 # v1.4.4
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@492b3aa4c86ccf4ce05f16a858315fe24fd12ec3 # v1.4.6
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -244,7 +244,7 @@ jobs:
         working-directory: dist
         run: sha256sum --strict -c SHA256SUMS
       - name: Attach assets and publish draft release
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@97ae475ea624a7fd5f19ffe3f9ef5abdcac39269 # v10.0.54
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@66ab77373d36f16fee561e533158ee5815fb4543 # v10.0.55
         with:
           asset-policy: strict
           tag: ${{ needs.release.outputs.git-tag }}
@@ -273,7 +273,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@e0d704d024f725ce8be9f5a9b5408290aa90be89 # v1.4.4
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@492b3aa4c86ccf4ce05f16a858315fe24fd12ec3 # v1.4.6
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}
