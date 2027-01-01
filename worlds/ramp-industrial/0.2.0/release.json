@@ -2,14 +2,14 @@
   "id": "ramp-industrial",
   "content_version": "0.2.0",
   "files": {
-    "README.md": "f5de7579387a1bd885955fd6db9765e52bdc311b64433fcad9577f23e276d422",
-    "ascent-auto.svg": "05ce346e1eed6be8847be3dd2e9fc9a04136f3fdd985ac17ee2d53864ad85e38",
-    "ascent-dark.svg": "567e2965bb57747caa6190e0716dc537992c8391b68972a89082e11654cb90cb",
-    "ascent-light.svg": "6c13ddc491fccfa412d2a56badb28b11ad67c91751a2f5baa82982e310e4725c",
-    "descent-auto.svg": "36ddde056a541dce3c1b0ac70fc1fc90a570aac6f3bb7826e177e2631fd14007",
-    "descent-dark.svg": "9a6165f37bb123aae1e40f4c42116b3b06925ba342d2d9e378bc1aeb95a5df75",
-    "descent-light.svg": "ba8db18ba78c2ffa8c982082367317bb838877e6548591e903aa1117797ed0f7",
-    "notes.md": "e95ff9be4f7294ddf2671e0a1b62bd9f4e99d6513831a7b19379f692b42e046b",
+    "README.md": "d29ab693abc36b18062db4ccd5c5ac597c5de4a5429d7b1db30d1e7c3bd92951",
+    "ascent-auto.svg": "a5db18f80d492febc950a5835949ee5b50c7a49b47552dc41f449786eeec1016",
+    "ascent-dark.svg": "2815b57ca864b3199bcb76c5bf69da5dfd231724dbbb6210f163ff68213c91dc",
+    "ascent-light.svg": "769125f804b9327dc2355841efc6e34e5493f01dc63cedb70e211cbf9c52a64e",
+    "descent-auto.svg": "42863d9ed3eb201a60b507952cbf41a31f3033846e04cc26f347a8d57964a165",
+    "descent-dark.svg": "8b4e7525fb086354f561322212c33cc6f58963b670511ef24905956525ff1f8d",
+    "descent-light.svg": "9c48fc83044b91d6d3b4386bd801788d41c9acb651ce131515174f8d75991563",
+    "notes.md": "7a11067521254b6ad3fe7b8ec50443f942e17cff40cab3b50c602f4e5cc689fc",
     "world.json": "a9cf662aacef5de568f6f089fe23177491e1c02dd1067f10fc11fbb0d8f50bf9"
   }
 }

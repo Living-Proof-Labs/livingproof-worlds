@@ -29,6 +29,8 @@ released content versions remain unchanged.
 Uses world contract `0.6.0` from [robot-capability-specs v5.8.0](https://github.com/Living-Proof-Labs/robot-capability-specs/releases/tag/v5.8.0)
 (`876f0e294edffde5d5a90bbe2204ea0c6122d821`).
 
+World origin `(0, 0, 0)` stays at the centre of the 6.00 m corridor between the walls (unchanged from the source version), while the extended floor box centre shifts to `x = +0.5 m`.
+
 ## Changelog
 
 - `0.1.0`: first release, from `specs/worlds/hallways.md` in
@@ -89,7 +91,7 @@ Right-handed, metres; +x east, +y north, +z up. Origin: centre of the floor top 
 
 ## Version and changelog
 
-Content 0.2.0 adds neutral endpoints and explicit traversals; geometry remains unchanged from 0.1.0.
+Content 0.14.0 extends supporting surfaces 1.0 m beyond traversal finish lines and declares finish boundaries as `finish-line` under world contract 0.6.0.
 
 ## Provenance and licence
 

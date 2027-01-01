@@ -12,6 +12,8 @@ route `passage-centreline`, and previously released content versions remain unch
 Uses world contract `0.6.0` from [robot-capability-specs v5.8.0](https://github.com/Living-Proof-Labs/robot-capability-specs/releases/tag/v5.8.0)
 (`876f0e294edffde5d5a90bbe2204ea0c6122d821`).
 
+World origin `(0, 0, 0)` stays at the centre of the 6.00 m corridor between the walls (unchanged from the source version), while the extended floor box centre shifts to `x = +0.5 m`.
+
 Specification: [Living-Proof-Labs/robot-capability-specs v5.8.0](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/v5.8.0/specs/worlds/hallways.md) (document revision
 0.6.0, world contract revision 0.6.0, commit `876f0e294edffde5d5a90bbe2204ea0c6122d821`).
 
@@ -20,7 +22,7 @@ Specification: [Living-Proof-Labs/robot-capability-specs v5.8.0](https://github.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="world-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="world-light.svg">
-  <img src="world.svg" width="800" alt="Top-down diagram of hallway-open 0.9.0: a 6.00 m long hallway, 1.50 m clear between two 0.15 m walls, open at both ends. Entrance (IN) at x = -3.00, exit (OUT) at x = 3.00. Passage from y = -0.50 to 0.50 m around the centreline. Spawns: spawn-entrance at (-2.50, 0.00) yaw 0°; spawn-centre at (0.00, 0.00) yaw 0°; spawn-exit at (2.50, 0.00) yaw 180°.">
+  <img src="world.svg" width="800" alt="Top-down diagram of hallway-open 0.9.0: a 6.00 m long walled hallway on a 7.00 m floor, 1.50 m clear between two 0.15 m walls, open at both ends. Entrance (IN) at x = -3.00, exit (OUT) at x = 3.00. Passage from y = -0.50 to 0.50 m around the centreline. Spawns: spawn-entrance at (-2.50, 0.00) yaw 0°; spawn-centre at (0.00, 0.00) yaw 0°; spawn-exit at (2.50, 0.00) yaw 180°.">
 </picture>
 
 **How to read this diagram.** Top view, metres, `+x` right and `+y` up (see the
@@ -35,7 +37,8 @@ The floor is 0.10 m thick with its top at z = 0.
 | Quantity | Value |
 | --- | ---: |
 | Clear width (between inner wall faces) | 1.50 m |
-| Length (floor and walls along +x) | 6.00 m |
+| Length (walls along +x) | 6.00 m |
+| Floor length (along +x) | 7.00 m |
 | Wall height (from floor top) | 2.50 m |
 | Wall thickness | 0.15 m |
 | Exterior width | 1.80 m |

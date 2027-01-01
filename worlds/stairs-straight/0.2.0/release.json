@@ -2,13 +2,13 @@
   "id": "stairs-straight",
   "content_version": "0.2.0",
   "files": {
-    "README.md": "c9be58479999ec09ee059f5efab380d612276ecc0448a8afd78ff54d0e5b5d75",
-    "ascent-auto.svg": "745c3311b9c9f11bd7535bc62b8547caf945b5d0acc8e168502f8694fb676ed8",
-    "ascent-dark.svg": "d3099eeec0b090c0c41f92062da3d5dde857f66b8b55a9e06299a1176a1ffad3",
-    "ascent-light.svg": "98c3568ac2e4dc1ede1caec712cc6146f1de8bdc909f693eabce4139362c7dda",
-    "descent-auto.svg": "414914dbc8d0a8f900a4fa39911c2d5a7a131b394803ec1bf986a49cf03446d1",
-    "descent-dark.svg": "bd216c1b89e0d8910a3073631e8db1178058d640704908534a0c44f238d66f8b",
-    "descent-light.svg": "8175ff559f0c0f1b0f13bdfcc1ef3e116555939a7e99c2a6f012038f6fbd7c72",
+    "README.md": "6bfbf35e3755e8c7e29802857f1cca967f4795fc610813da9e850989c85a10aa",
+    "ascent-auto.svg": "c237604b24f8869e9e713b1263f4bce8c164adf4fb2937f66df20745346f2187",
+    "ascent-dark.svg": "0a709c6ef597fdeb3ea09b51ba9e984cd7fbf7ba3c9c3bb5fc9d2e01deb0a398",
+    "ascent-light.svg": "05ae9cf20224c5a40ede69298f7f9dd747482cf18661dff684abaea37721b71d",
+    "descent-auto.svg": "6b3740fc96b275764595d067d221a82e63ee49427450bf77e11faf394a944131",
+    "descent-dark.svg": "1dc48ca75491fed4ecf13e244d3389957821479d06e7a1605f6415758b066381",
+    "descent-light.svg": "c2208f7be41eb8f04122047277d1aea32c9fb0e70a665c6b86feee557ba7af32",
     "notes.md": "4b108d0c1d23042e391bab672589bee6b4a4daf4a4e27dfa228ad4a565947372",
     "world.json": "61f14316155e3c2f7feedc46a6b78fa7a75966f7f2c4ff1387b6d834d7308c6d"
   }

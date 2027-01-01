@@ -7,7 +7,7 @@ slope (7.13 deg, 12.5% grade) meeting an elevated top landing (robot-capability-
 ## Added geometry
 
 - `ramp-industrial` (`ramp`, `box`): 3.20 m long × 1.50 m wide × 0.02 m thick, pitched +7.1250 deg along `+x`, lowest corner at z = 0.
-- `landing-top` (`step`): raised top landing meeting the ramp crest at z = 0.4167 m, extending to x = +5.00 m (extended +1.00 m beyond `end-top`).
+- `landing-top` (`step`): raised top landing meeting the ramp crest at z = 0.4168 m, extending to x = +5.00 m (extended +1.00 m beyond `end-top`).
 
 Scenarios: `walk-ramp-industrial-incline` (traversal `ascent`) and `hold-ramp-industrial-slope` (traversal `ascent`, 5 s slope hold).
 

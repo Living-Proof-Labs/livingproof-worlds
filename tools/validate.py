@@ -288,7 +288,7 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
                 world.get("format") == FORMAT_04
                 and segment is not None
                 and segment["type"] == "segment"
-                and any(pt[2] > SURFACE_TOL_M for pt in (*segment["points"], segment["reference"]))
+                and any(pt[2] > EPS for pt in (*segment["points"], segment["reference"]))
             )
             if not any(_supports_finish_line(start, end, f) for f in floors) or (
                 elevated and not _supports_elevated_finish_line(start, end, segment, world)

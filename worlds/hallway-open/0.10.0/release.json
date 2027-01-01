@@ -2,11 +2,11 @@
   "id": "hallway-open",
   "content_version": "0.10.0",
   "files": {
-    "README.md": "3dd39dce87622519a7731cc93c9aea1521f0ee9575d710f69bd504ee6fe90152",
-    "forward-auto.svg": "f4847c15ed2c0dd3450cb8f5a43942eb442984b6769cd300d17d55d95e4d48d3",
-    "forward-dark.svg": "8b9ec03fb86118d72c712cacad2610932236ead1282613fe6d7dab4633bac7fe",
-    "forward-light.svg": "87c629751cfbf520c93b1c3bb914b7f2157e2d3ee60e691495806ca3225c47c5",
-    "notes.md": "5d08e603f9e46126159d090fc02c07faba76b5087796e46b4612226058021eb9",
-    "world.json": "29f300a975f0677d5dfa7ef57209a9e8e84a99abaef6f0a0ebc9f63479947d1f"
+    "README.md": "ae1461dcff9238081e13576539f7ffbc1c91d705bc09b4555672d2f324e539d0",
+    "forward-auto.svg": "1d375a2ef7051e12d168439975274063ab38e1018b7624bc438ea366ab45381e",
+    "forward-dark.svg": "1d7da115888ff2265ed0b8f0997f29647dd031d720ccd728fa7bb59016bebec1",
+    "forward-light.svg": "4fb761ba66a12bfa544ae166af0e861c813207f0bafcc57106350bb6798fc10f",
+    "notes.md": "6f7b396e8cfb2ff1c0249f86dd80e9ee43149fe475c29d033da49233fd92ca18",
+    "world.json": "ea493f47b67e648312dcf7a3172d4b14c2331eef20fdad09beb9cb1c2ada2994"
   }
 }

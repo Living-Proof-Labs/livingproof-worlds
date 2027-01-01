@@ -87,7 +87,7 @@ Right-handed, metres; +x east, +y north, +z up. Origin: centre of the floor top 
 
 ## Version and changelog
 
-Content 0.2.0 adds neutral endpoints and explicit traversals; geometry remains unchanged from 0.1.0.
+Content 0.2.0 extends supporting surfaces 1.0 m beyond traversal finish lines and declares finish boundaries as `finish-line` under world contract 0.6.0.
 
 ## Provenance and licence
 

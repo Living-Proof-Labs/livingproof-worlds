@@ -126,16 +126,20 @@ def test_surface_extends_one_metre_beyond_each_finish(
             assert not supported_at_z(new, beyond, z, roles=roles)
             assert not supported_at_z(new, beyond, 0.0, roles=("floor",))
 
+    old_floor = geometry(old, "floor")
+    new_floor = geometry(new, "floor")
+    assert new_floor["centre"][1:] == old_floor["centre"][1:]
+    assert new_floor["size"][1:] == old_floor["size"][1:]
     if has_landing:
         old_land = geometry(old, "landing-top")
         new_land = geometry(new, "landing-top")
+        assert new_land["centre"][1:] == old_land["centre"][1:]
+        assert new_land["size"][1:] == old_land["size"][1:]
         assert new_land["centre"][0] - new_land["size"][0] / 2 == pytest.approx(
             old_land["centre"][0] - old_land["size"][0] / 2
         )
         assert geo.top(new_land) == pytest.approx(geo.top(old_land))
     else:
-        old_floor = geometry(old, "floor")
-        new_floor = geometry(new, "floor")
         assert new_floor["centre"][0] - new_floor["size"][0] / 2 == pytest.approx(
             old_floor["centre"][0] - old_floor["size"][0] / 2
         )
@@ -254,3 +258,76 @@ def test_straight_hallway_0_9_0_svg_reports_floor_and_wall_lengths_cleanly():
         assert 0 <= a[2] and a[4] <= render.VIEW_W and 0 <= a[3] and a[5] <= lay["height"], a[1]
     for text in re.findall(r"<text[^>]*>([^<]*)</text>", svg):
         assert len(text) <= 90, text
+    assert "7.00 m floor" in svg
+    readme = (world_dir / "README.md").read_text()
+    assert "| Length (walls along +x) | 6.00 m |" in readme
+    assert "| Floor length (along +x) | 7.00 m |" in readme
+    assert "Length (floor and walls along +x)" not in readme
+    assert "7.00 m floor" in readme
+
+
+def test_elevated_finish_line_rejects_mixed_z_split_step_and_sub_mm_step():
+    mixed = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    end_top = next(p for p in mixed["places"] if p["name"] == "end-top")
+    end_top["points"][0][2] = 0.65
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(mixed)
+
+    split = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    landing = geometry(split, "landing-top")
+    landing["centre"][0] = 1.96
+    landing["size"][0] = 3.08  # x in [0.42, 3.5]
+    split["geometry"].append(
+        {
+            "name": "landing-ext",
+            "type": "box",
+            "role": "step",
+            "centre": [3.75, 0.0, 0.34],
+            "size": [0.5, 1.5, 0.68],  # x in [3.5, 4.0]
+        }
+    )
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(split)
+
+    tiny = copy.deepcopy(load("floor-uneven", "0.2.0"))
+    exit_place = next(p for p in tiny["places"] if p["name"] == "exit")
+    exit_place["points"][0][2] = 0.0005
+    exit_place["points"][1][2] = 0.0005
+    exit_place["reference"][2] = 0.0005
+    assert BoundaryError("finish-line-unsupported", "exit") in validate.boundary_errors(tiny)
+
+
+def test_straight_hallway_rejects_finish_line_on_0_5_0_and_extended_floor_on_floor_edge():
+    old_spec = copy.deepcopy(load("hallway-open", "0.9.0"))
+    old_spec["specification"]["document_revision"] = "0.5.0"
+    old_spec["specification"]["world_contract_revision"] = "0.5.0"
+    assert any(
+        "floor: must span x = ±length/2" in e for e in validate.straight_hallway_errors(old_spec)
+    )
+    assert BoundaryError("finish-line-revision", "exit") in validate.boundary_errors(old_spec)
+
+    extended_floor_edge = copy.deepcopy(load("hallway-open", "0.9.0"))
+    edge(extended_floor_edge, "exit")["kind"] = "floor-edge"
+    assert any(
+        "floor: must span x = ±length/2" in e
+        for e in validate.straight_hallway_errors(extended_floor_edge)
+    )
+
+
+def test_new_0_4_readmes_descriptions_and_tag_halos():
+    halo_css = (
+        ".tag-in,.tag-out{paint-order:stroke;stroke:var(--bg);stroke-width:4;stroke-linejoin:round}"
+    )
+    for world_id, _, new_ver, _, _ in WALKING_WORLD_PAIRS:
+        if (world_id, new_ver) == ("hallway-open", "0.9.0"):
+            continue
+        d = ROOT / "worlds" / world_id / new_ver
+        readme = (d / "README.md").read_text()
+        assert "geometry remains unchanged from 0.1.0." not in readme, d
+        assert "extends supporting surfaces 1.0 m beyond traversal finish lines" in readme, d
+        for svg_path in sorted(d.glob("*.svg")):
+            assert halo_css in svg_path.read_text(), svg_path
+        if world_id == "hallway-open":
+            desc = load(world_id, new_ver)["description"]
+            assert "Floor, side walls, open ends and named places are unchanged" not in desc, d
+
+    assert halo_css not in (ROOT / "worlds/ramp-ada/0.1.0/ascent-light.svg").read_text()
+    assert "z = 0.4168 m" in (ROOT / "worlds/ramp-industrial/0.2.0/notes.md").read_text()
