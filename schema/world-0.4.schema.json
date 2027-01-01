@@ -28,6 +28,51 @@
       "if": {
         "required": [
           "boundaries"
+        ],
+        "properties": {
+          "boundaries": {
+            "required": [
+              "edges"
+            ],
+            "properties": {
+              "edges": {
+                "contains": {
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "finish-line"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "specification"
+        ],
+        "properties": {
+          "specification": {
+            "required": [
+              "world_contract_revision"
+            ],
+            "properties": {
+              "world_contract_revision": {
+                "const": "0.6.0"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "boundaries"
         ]
       },
       "then": {
@@ -35,7 +80,7 @@
           "specification": {
             "properties": {
               "world_contract_revision": {
-                "const": "0.5.0"
+                "enum": ["0.5.0", "0.6.0"]
               }
             }
           }
@@ -173,13 +218,15 @@
         "document_revision": {
           "enum": [
             "0.4.0",
-            "0.5.0"
+            "0.5.0",
+            "0.6.0"
           ]
         },
         "world_contract_revision": {
           "enum": [
             "0.4.0",
-            "0.5.0"
+            "0.5.0",
+            "0.6.0"
           ]
         }
       },
@@ -201,6 +248,16 @@
             },
             "world_contract_revision": {
               "const": "0.5.0"
+            }
+          }
+        },
+        {
+          "properties": {
+            "document_revision": {
+              "const": "0.6.0"
+            },
+            "world_contract_revision": {
+              "const": "0.6.0"
             }
           }
         }
@@ -614,7 +671,8 @@
               "kind": {
                 "enum": [
                   "wall",
-                  "floor-edge"
+                  "floor-edge",
+                  "finish-line"
                 ]
               }
             }

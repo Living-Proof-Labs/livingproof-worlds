@@ -35,6 +35,7 @@ Equivalent geometry does not imply identical physics.
 | [`hallway-corner`](worlds/hallway-corner/0.1.0/world.json) | `0.1.0` | robot-capability-specs v2.2.2 `specs/worlds/README.md`, world contract revision 0.3.0 ("Any layout") |
 | [`hallway-corner`](worlds/hallway-corner/0.2.0/world.json) | `0.2.0` | robot-capability-specs v2.4.0 `specs/worlds/README.md`, world contract revision 0.4.0 (neutral endpoint traversals) |
 | [`hallway-corner`](worlds/hallway-corner/0.3.0/world.json) | `0.3.0` | as 0.2.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/README.md`, world contract revision 0.5.0 |
+| [`hallway-corner`](worlds/hallway-corner/0.4.0/world.json) | `0.4.0` | as 0.3.0, plus 1.0 m of floor beyond both finish lines, declared as `finish-line`; robot-capability-specs v5.8.0 `specs/worlds/README.md`, world contract revision 0.6.0 |
 | [`hallway-open`](worlds/hallway-open/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/hallways.md`, world contract revision 0.5.0 |
 
 Each world lives at `worlds/<id>/<content_version>/` as `world.json` plus a
@@ -118,6 +119,10 @@ box; the validator applies the same rules as the specs checker.
   `entrance` and `exit` in formats 0.1 and 0.2, and every traversal's `from` and `finish`
   in format 0.3. The scenario's exit, a format 0.3 traversal's `finish`, is its exit edge.
   Every other edge, the entrance included, is a `left-world` edge.
+- Under world contract revision 0.6.0, a traversal's `finish`, or an `exit` in formats
+  0.1 and 0.2, may instead be a `finish-line`. The same level floor box must support its
+  whole width for at least 1.0 m along the outward normal. A `floor-edge` remains a real
+  physical drop-off. Termination is unchanged.
 - Every spawn pose is strictly inside the region. Every route vertex is inside it or on
   its boundary.
 

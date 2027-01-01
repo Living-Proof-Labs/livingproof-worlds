@@ -209,6 +209,23 @@ def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryErr
     return []
 
 
+def _supports_finish_line(start: tuple, end: tuple, floor: dict) -> bool:
+    """Whether one level floor box supports the whole edge swept 1.0 m outward (0.6.0)."""
+    if floor.get("type", "box") != "box":
+        return False
+    if abs(floor["centre"][2] + floor["size"][2] / 2) > EPS:
+        return False
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = math.sqrt(dx * dx + dy * dy)
+    nx, ny = dy / length, -dx / length
+    corners = [q for point in (start, end) for q in (point, (point[0] + nx, point[1] + ny))]
+    return all(
+        abs(q[k] - floor["centre"][k]) <= floor["size"][k] / 2 + EPS
+        for q in corners
+        for k in (0, 1)
+    )
+
+
 def boundary_errors(world: dict) -> list[BoundaryError]:
     """Check ``boundaries`` against the world's own geometry and places.
 
@@ -217,7 +234,7 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
     than twice the distance tolerance anywhere along it is refused. A ``floor-edge`` lies along
     one side of one floor box (both ends within the tolerance of the same side, so an edge that
     cuts a corner, or spans two abutting boxes, is refused) and, when it shares its name with a segment place, matches
-    that segment's two points. Every endpoint segment has a floor-edge of its own name,
+    that segment's two points. Every endpoint segment has a floor-edge or a supported finish-line of its own name,
     every spawn pose is strictly inside, and every route vertex is inside or on the boundary.
     """
     boundary = world["boundaries"]
@@ -230,19 +247,36 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
     floors = [g for g in world["geometry"] if g["role"] == "floor"]
     places = {p["name"]: p for p in world["places"]}
     floor_edges = set()
+    finishes = (
+        {t["finish"] for t in world["traversals"]}
+        if isinstance(world.get("traversals"), list)
+        else {"exit"}
+    )
     for name, kind, start, end in boundary_edges(world):
         if kind == "wall":
             if not _walls_cover(start, end, walls, tol):
                 errors.append(BoundaryError("wall-edge-off-wall", name))
             continue
         floor_edges.add(name)
-        if not any(_on_one_side(start, end, f, tol) for f in floors):
+        finish = kind == "finish-line"
+        if finish:
+            if world.get("specification", {}).get("world_contract_revision") != "0.6.0":
+                errors.append(BoundaryError("finish-line-revision", name))
+            if name not in finishes:
+                errors.append(BoundaryError("finish-line-not-finish", name))
+            if not any(_supports_finish_line(start, end, f) for f in floors):
+                errors.append(BoundaryError("finish-line-unsupported", name))
+        elif not any(_on_one_side(start, end, f, tol) for f in floors):
             errors.append(BoundaryError("floor-edge-off-floor", name))
         segment = places.get(name)
         if segment is not None and segment["type"] == "segment":
             ends = sorted(tuple(pt[:2]) for pt in segment["points"])
             if any(_dist(p, q) > tol for p, q in zip(ends, sorted([start, end]))):
-                errors.append(BoundaryError("floor-edge-off-segment", name))
+                errors.append(
+                    BoundaryError(
+                        "finish-line-off-segment" if finish else "floor-edge-off-segment", name
+                    )
+                )
     for name in sorted(_endpoint_segments(world) - floor_edges):
         errors.append(BoundaryError("missing-endpoint-edge", name))
     for p in world["places"]:
