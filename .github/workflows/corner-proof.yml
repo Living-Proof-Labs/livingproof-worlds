@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Corner finish-line proof
+on:
+  pull_request:
+    paths:
+      - .github/workflows/corner-proof.yml
+      - tools/corner-proof/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    name: Go1 Gazebo corner proof (${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [old-left, old-right, new-left, new-right]
+    env:
+      RUNTIME: ghcr.io/living-proof-labs/livingproof-gazebo:17.9.37@sha256:689887dbc804935ddb8ac33254e6c113251a4a23842c70458f219cfa51a11f32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify
+        id: verify
+        continue-on-error: true
+        uses: Living-Proof-Labs/verify-action@9d66f8aa627b06c34231fdcc9626b6608f4884df # v2.0.30
+        with:
+          commit: ${{ github.event.pull_request.head.sha || github.sha }}
+          config: tools/corner-proof/${{ matrix.lane }}.json
+          output: ${{ runner.temp }}/corner-proof-${{ matrix.lane }}
+          image: ${{ env.RUNTIME }}
+          media: "true"
+      - name: Save results
+        id: results
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/livingproof-results-github-actions@878794caacbdb861f4720c16455a4a349e17c54f # v4.9.0
+        with:
+          source: ${{ runner.temp }}/corner-proof-${{ matrix.lane }}
+          run-id: ${{ steps.verify.outputs.run_id }}
+      - name: Report
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/report-action@cbcce6008aefadd93dd467b5d13ced9c967aaf75 # v1.14.0
+        with:
+          target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
+          output: ${{ runner.temp }}/corner-report-${{ matrix.lane }}
+          artifact-name: corner-proof-report-${{ matrix.lane }}
+          image: ${{ env.RUNTIME }}
+      - name: Require a saved run
+        if: ${{ !cancelled() && steps.verify.outputs.run_id == '' }}
+        run: exit 1

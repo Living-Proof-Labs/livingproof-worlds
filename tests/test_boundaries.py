@@ -239,7 +239,7 @@ def test_a_world_with_boundaries_must_pin_world_contract_0_5_0(path, schema, old
     assert schema_errors(world, schema) == []
     world["specification"]["world_contract_revision"] = old_contract
     errors = schema_errors(world, schema)
-    assert ("const", ["specification", "world_contract_revision"]) in [
+    assert ("enum", ["specification", "world_contract_revision"]) in [
         (e.validator, list(e.absolute_path)) for e in errors
     ]
 

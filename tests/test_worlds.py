@@ -41,6 +41,7 @@ def test_every_world_validates():
         corner,
         ROOT / "worlds/hallway-corner/0.2.0/world.json",
         ROOT / "worlds/hallway-corner/0.3.0/world.json",
+        ROOT / "worlds/hallway-corner/0.4.0/world.json",
         WORLD_PATH,
         BOUNDED_PATH,
         ROOT / "worlds/hallway-open/0.3.0/world.json",

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 715" width="800" height="715" role="img" aria-labelledby="hallway-corner-0-4-0-title hallway-corner-0-4-0-desc">
+<title id="hallway-corner-0-4-0-title">Corner hallway — forward traversal, hallway-corner 0.4.0: top-down diagram</title>
+<desc id="hallway-corner-0-4-0-desc">Top-down diagram of hallway-corner 0.4.0: 2 hallways 1.50 m clear between 0.15 m walls, along a 6.00 m route route-forward through (-3.00, 0.00), (0.00, 0.00), (0.00, 3.00). Entrance (IN) at (-3.00, 0.00), end-north (OUT) at (0.00, 3.00). Region corner from x = -0.75 to 0.75 m, y = -0.75 to 0.75 m. Spawns: spawn-west at (-2.50, 0.00) yaw 0°; spawn-north at (0.00, 2.50) yaw -90°.</desc>
+<style>:root{--bg:#0d1117;--text:#e2e8f0;--muted:#94a3b8;--wall:#94a3b8;--floor:#1e293b;--dim:#94a3b8;--teal:#2dd4bf;--amber:#fbbf24;--spawn:#60a5fa}text{font-family:'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--text);font-size:12px}.title{font-family:'Instrument Serif', Georgia, 'Times New Roman', serif;font-size:18px}.muted{fill:var(--muted)}.dimtext{font-size:13px;fill:var(--muted)}.wall{fill:var(--wall)}.floor{fill:var(--floor)}.passage{fill:var(--teal);fill-opacity:.10;stroke:var(--teal);stroke-dasharray:6 4}.centre{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:2 4;fill:none}.end-west{fill:var(--teal)}.end-north{stroke:var(--amber);stroke-width:6;stroke-dasharray:10 6}.tag-in{fill:var(--teal);font-weight:700}.tag-out{fill:var(--amber);font-weight:700}.spawn{fill:var(--spawn)}.yaw{fill:var(--spawn);stroke:var(--bg);stroke-width:3;paint-order:stroke;stroke-linejoin:round}.leader{stroke:var(--muted);stroke-width:1;fill:none}.dim{stroke:var(--dim);stroke-width:1;fill:none}.axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}</style>
+<text class="title" x="16.0" y="34.0">Corner hallway — forward traversal · hallway-corner 0.4.0 · top view</text>
+<rect class="wall" x="16.0" y="51.0" width="16" height="8"/>
+<text x="38.0" y="60.0">wall</text>
+<rect class="passage" x="84.8" y="51.0" width="16" height="8"/>
+<text x="106.8" y="60.0">corner</text>
+<line class="centre" x1="168.0" y1="56.0" x2="184.0" y2="56.0"/>
+<text x="190.0" y="60.0">route-forward</text>
+<rect class="end-west" x="329.2" y="51.0" width="5" height="10"/>
+<text x="345.2" y="60.0">IN end-west</text>
+<line class="end-north" x1="450.4" y1="51.0" x2="450.4" y2="61.0"/>
+<text x="464.4" y="60.0">OUT end-north</text>
+<circle class="spawn" cx="548.0" cy="56.0" r="4"/>
+<text x="562.0" y="60.0">spawn + yaw</text>
+<rect class="floor" x="164.8" y="427.6" width="470.4" height="172.8"/>
+<rect class="floor" x="462.4" y="130.0" width="172.8" height="297.6"/>
+<rect class="wall" x="260.8" y="586.0" width="374.4" height="14.4"/>
+<rect class="wall" x="620.8" y="226.0" width="14.4" height="360.0"/>
+<rect class="wall" x="260.8" y="427.6" width="216.0" height="14.4"/>
+<rect class="wall" x="462.4" y="226.0" width="14.4" height="201.6"/>
+<rect class="passage" x="476.8" y="442.0" width="144.0" height="144.0"/>
+<text class="muted" text-anchor="middle" x="548.8" y="536.2">corner</text>
+<polyline class="centre" points="260.8,514.0 548.8,514.0 548.8,226.0"/>
+<polygon class="end-west" points="257.8,586.0 263.8,586.0 263.8,442.0 257.8,442.0"/>
+<text class="tag-in" text-anchor="end" x="250.8" y="518.2">IN</text>
+<line class="end-north" x1="476.8" y1="226.0" x2="620.8" y2="226.0"/>
+<text class="tag-out" text-anchor="middle" x="548.8" y="216.0">OUT</text>
+<line class="dim" x1="476.8" y1="190.0" x2="620.8" y2="190.0"/>
+<line class="dim" x1="476.8" y1="195.0" x2="476.8" y2="185.0"/>
+<line class="dim" x1="620.8" y1="195.0" x2="620.8" y2="185.0"/>
+<text class="dimtext" x="628.8" y="194.6">1.50 m clear</text>
+<polygon class="yaw" points="314.8,517.0 328.8,517.0 328.8,523.0 338.8,514.0 328.8,505.0 328.8,511.0 314.8,511.0"/>
+<circle class="spawn" cx="308.8" cy="514.0" r="6"/>
+<line class="leader" x1="308.8" y1="514.0" x2="308.8" y2="614.4"/>
+<text x="190.0" y="626.4">spawn-west (-2.50, 0.00) · yaw 0°</text>
+<polygon class="yaw" points="545.8,280.0 545.8,294.0 539.8,294.0 548.8,304.0 557.8,294.0 551.8,294.0 551.8,280.0"/>
+<circle class="spawn" cx="548.8" cy="274.0" r="6"/>
+<line class="leader" x1="548.8" y1="274.0" x2="548.8" y2="634.4"/>
+<text x="422.8" y="646.4">spawn-north (0.00, 2.50) · yaw -90°</text>
+<line class="axis" x1="20.0" y1="694.4" x2="42.0" y2="694.4"/>
+<line class="axis" x1="20.0" y1="694.4" x2="20.0" y2="672.4"/>
+<polygon class="axishead" points="48.0,694.4 41.0,690.4 41.0,698.4"/>
+<polygon class="axishead" points="20.0,666.4 16.0,673.4 24.0,673.4"/>
+<text x="51.0" y="698.4">+x</text>
+<text x="27.0" y="670.4">+y</text>
+<text class="dimtext" text-anchor="middle" x="400.0" y="698.4">route-forward: 6.00 m from end-west to end-north</text>
+</svg>
