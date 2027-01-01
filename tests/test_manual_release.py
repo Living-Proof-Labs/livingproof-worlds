@@ -315,7 +315,7 @@ def test_release_bundle_and_pr_preview_restore_contracts():
     previews_yml = (ROOT / ".github/workflows/manual-previews.yml").read_text()
     publisher_prefix = "Living-Proof-Labs/living-proof-labs.github.io/.github/actions/"
     expected_actions = {
-        "manual-previews": {"resolve-latest-release", "publish-pr-previews", "deploy-pages"},
+        "manual-previews": {"resolve-latest-release", "build-manual", "publish-pr-previews", "deploy-pages"},
         "verify": {"publish-pr-previews", "deploy-pages"},
     }
     pins = set()
@@ -332,8 +332,8 @@ def test_release_bundle_and_pr_preview_restore_contracts():
         assert seen == expected
     assert len(pins) == 1
     assert "preview-workflow: verify.yml" in previews_yml
-    assert "release-workflow: verify.yml" in previews_yml
-    assert "allow-missing-release-bundle: 'true'" in previews_yml
+    assert "main-dir: artifacts/manual/html" in previews_yml
+    assert "release-workflow:" not in previews_yml
     assert "steps.assemble.outputs.published == 'true'" in previews_yml
 
     build_py = (ROOT / "tools/manual/build.py").read_text()
