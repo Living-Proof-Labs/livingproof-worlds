@@ -340,7 +340,11 @@ def layout(world: dict) -> dict:
         body.append(
             f'<line class="dim" x1="{f(x, 1)}" y1="{f(yd - 5, 1)}" x2="{f(x, 1)}" y2="{f(yd + 5, 1)}"/>'
         )
-    length_text = f"{f(d['length'])} m length"
+    floor_length = xmax - xmin
+    if abs(floor_length - d["length"]) <= validate.EPS:
+        length_text = f"{f(d['length'])} m length"
+    else:
+        length_text = f"{f(floor_length)} m floor ({f(d['length'])} m walls)"
     ty = yd + 6 + FS_DIM
     tbox("dim length", (x0 + x1) / 2, ty, length_text, FS_DIM, "middle")
     body.append(

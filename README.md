@@ -37,6 +37,17 @@ Equivalent geometry does not imply identical physics.
 | [`hallway-corner`](worlds/hallway-corner/0.3.0/world.json) | `0.3.0` | as 0.2.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/README.md`, world contract revision 0.5.0 |
 | [`hallway-corner`](worlds/hallway-corner/0.4.0/world.json) | `0.4.0` | as 0.3.0, plus 1.0 m of floor beyond both finish lines, declared as `finish-line`; robot-capability-specs v5.8.0 `specs/worlds/README.md`, world contract revision 0.6.0 |
 | [`hallway-open`](worlds/hallway-open/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus declared [trial boundaries](#trial-boundaries); robot-capability-specs v4.1.0 `specs/worlds/hallways.md`, world contract revision 0.5.0 |
+| [`hallway-open`](worlds/hallway-open/0.9.0/world.json) | `0.9.0` | as 0.2.0, plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0 `specs/worlds/hallways.md`, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.10.0/world.json) | `0.10.0` | as 0.3.0 (0.30 m coaming), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.11.0/world.json) | `0.11.0` | as 0.4.0 (0.05 m threshold), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.12.0/world.json) | `0.12.0` | as 0.5.0 (0.15 m threshold), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.13.0/world.json) | `0.13.0` | as 0.6.0 (0.90 m doorway), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.14.0/world.json) | `0.14.0` | as 0.7.0 (0.80 m doorway), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`hallway-open`](worlds/hallway-open/0.15.0/world.json) | `0.15.0` | as 0.8.0 (watertight doorway), plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`floor-uneven`](worlds/floor-uneven/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus 1.0 m of floor beyond `exit`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`ramp-ada`](worlds/ramp-ada/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus 1.0 m of floor beyond both finish lines and 1.0 m of `landing-top` beyond `end-top`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`ramp-industrial`](worlds/ramp-industrial/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus 1.0 m of floor beyond both finish lines and 1.0 m of `landing-top` beyond `end-top`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
+| [`stairs-straight`](worlds/stairs-straight/0.2.0/world.json) | `0.2.0` | as 0.1.0, plus 1.0 m of floor beyond both finish lines and 1.0 m of `landing-top` beyond `end-top`, declared as `finish-line`; robot-capability-specs v5.8.0, world contract revision 0.6.0 |
 
 Each world lives at `worlds/<id>/<content_version>/` as `world.json` plus a
 `release.json` manifest. `task test` checks three layers, without running a simulator:

@@ -1,0 +1,15 @@
+{
+  "id": "stairs-straight",
+  "content_version": "0.2.0",
+  "files": {
+    "README.md": "c9be58479999ec09ee059f5efab380d612276ecc0448a8afd78ff54d0e5b5d75",
+    "ascent-auto.svg": "745c3311b9c9f11bd7535bc62b8547caf945b5d0acc8e168502f8694fb676ed8",
+    "ascent-dark.svg": "d3099eeec0b090c0c41f92062da3d5dde857f66b8b55a9e06299a1176a1ffad3",
+    "ascent-light.svg": "98c3568ac2e4dc1ede1caec712cc6146f1de8bdc909f693eabce4139362c7dda",
+    "descent-auto.svg": "414914dbc8d0a8f900a4fa39911c2d5a7a131b394803ec1bf986a49cf03446d1",
+    "descent-dark.svg": "bd216c1b89e0d8910a3073631e8db1178058d640704908534a0c44f238d66f8b",
+    "descent-light.svg": "8175ff559f0c0f1b0f13bdfcc1ef3e116555939a7e99c2a6f012038f6fbd7c72",
+    "notes.md": "4b108d0c1d23042e391bab672589bee6b4a4daf4a4e27dfa228ad4a565947372",
+    "world.json": "61f14316155e3c2f7feedc46a6b78fa7a75966f7f2c4ff1387b6d834d7308c6d"
+  }
+}

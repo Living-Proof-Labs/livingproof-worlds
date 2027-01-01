@@ -38,11 +38,18 @@ def test_every_world_validates():
     corner = ROOT / "worlds" / "hallway-corner" / "0.1.0" / "world.json"
     assert validate.world_files() == [
         ROOT / "worlds/floor-uneven/0.1.0/world.json",
+        ROOT / "worlds/floor-uneven/0.2.0/world.json",
         corner,
         ROOT / "worlds/hallway-corner/0.2.0/world.json",
         ROOT / "worlds/hallway-corner/0.3.0/world.json",
         ROOT / "worlds/hallway-corner/0.4.0/world.json",
         WORLD_PATH,
+        ROOT / "worlds/hallway-open/0.10.0/world.json",
+        ROOT / "worlds/hallway-open/0.11.0/world.json",
+        ROOT / "worlds/hallway-open/0.12.0/world.json",
+        ROOT / "worlds/hallway-open/0.13.0/world.json",
+        ROOT / "worlds/hallway-open/0.14.0/world.json",
+        ROOT / "worlds/hallway-open/0.15.0/world.json",
         BOUNDED_PATH,
         ROOT / "worlds/hallway-open/0.3.0/world.json",
         ROOT / "worlds/hallway-open/0.4.0/world.json",
@@ -50,9 +57,13 @@ def test_every_world_validates():
         ROOT / "worlds/hallway-open/0.6.0/world.json",
         ROOT / "worlds/hallway-open/0.7.0/world.json",
         ROOT / "worlds/hallway-open/0.8.0/world.json",
+        ROOT / "worlds/hallway-open/0.9.0/world.json",
         ROOT / "worlds/ramp-ada/0.1.0/world.json",
+        ROOT / "worlds/ramp-ada/0.2.0/world.json",
         ROOT / "worlds/ramp-industrial/0.1.0/world.json",
+        ROOT / "worlds/ramp-industrial/0.2.0/world.json",
         ROOT / "worlds/stairs-straight/0.1.0/world.json",
+        ROOT / "worlds/stairs-straight/0.2.0/world.json",
     ]
     assert validate.main() == 0
 
