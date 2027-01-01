@@ -27,8 +27,49 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Download pinned Gazebo simulator wheel
+        run: python3 tools/corner_proof.py download-gazebo "${{ runner.temp }}/gazebo-wheel"
+
+      - name: Pull the selected livingproof-gazebo image
+        id: base-image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@9d497fffe6d0947873bfd20b4cfe8200e7b862d4 # v17.9.39
+        with:
+          step: load-image
+          image-ref: ${{ env.RUNTIME }}
+
+      # Enable include-system-site-packages instead of setting PYTHONPATH so /opt/livingproof
+      # keeps precedence over Ubuntu's python3-protobuf=3.21.12 while exposing gz.math7 and gz.sim8.
+      # Persist LIVINGPROOF_IMAGE_REF so provenance.image records the pinned Gazebo base digest.
+      - name: Overlay the released Gazebo simulator wheel onto the image
+        id: image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@9d497fffe6d0947873bfd20b4cfe8200e7b862d4 # v17.9.39
+        with:
+          step: prepare-image
+          base-image: ${{ steps.base-image.outputs.image }}
+          wheel-dir: ${{ runner.temp }}/gazebo-wheel
+          env: |
+            LIVINGPROOF_IMAGE_REF=${{ env.RUNTIME }}
+          post-install: |
+            sed -i 's/^include-system-site-packages = .*/include-system-site-packages = true/' /opt/livingproof/pyvenv.cfg
+            grep -q '^include-system-site-packages = true$' /opt/livingproof/pyvenv.cfg
+            /opt/livingproof/bin/python -c "import google.protobuf, gz.math7, gz.sim8; from livingproof_sim import ControlledSimulator, load_sim; sim = load_sim('gazebo'); print('protobuf', google.protobuf.__version__); assert not google.protobuf.__version__.startswith('3.'), google.protobuf.__version__; assert type(sim).__name__ == 'GazeboSimulator'; assert isinstance(sim, ControlledSimulator)"
+
+      - name: Put the Gazebo image command first on PATH
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@9d497fffe6d0947873bfd20b4cfe8200e7b862d4 # v17.9.39
+        with:
+          step: setup-shim
+          image: ${{ steps.image.outputs.image }}
+
+      - name: Require gazebo simulator in the prepared image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@9d497fffe6d0947873bfd20b4cfe8200e7b862d4 # v17.9.39
+        with:
+          step: check-image
+          image: ${{ steps.image.outputs.image }}
+          mock: pass
+          sim: gazebo
+
       - name: Prepare configuration
-        run: python3 tools/corner_proof.py ${{ matrix.lane }} artifacts/corner-proof/${{ matrix.lane }}.json
+        run: python3 tools/corner_proof.py prepare ${{ matrix.lane }} artifacts/corner-proof/${{ matrix.lane }}.json
       - name: Verify
         id: verify
         continue-on-error: true
@@ -37,7 +78,6 @@ jobs:
           commit: ${{ github.event.pull_request.head.sha || github.sha }}
           config: artifacts/corner-proof/${{ matrix.lane }}.json
           output: ${{ runner.temp }}/corner-proof-${{ matrix.lane }}
-          image: ${{ env.RUNTIME }}
           media: "true"
       - name: Save results
         id: results

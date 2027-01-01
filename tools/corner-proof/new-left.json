@@ -18,7 +18,7 @@
       ]
     },
     "robot": "unitree-go1@4.6.16",
-    "sim": "gazebo@2.9.160",
+    "sim": "gazebo@2.11.0",
     "worlds_root": "../.."
   },
   "evaluators": [
@@ -28,11 +28,6 @@
     }
   ],
   "catalog": {
-    "worlds": [
-      {
-        "path": "../../worlds/hallway-corner/0.4.0/world.json"
-      }
-    ],
     "scenarios": [
       {
         "path": "scenarios/walk-corner-left/parameters.json",

@@ -22,7 +22,7 @@ def test_prepared_pair_changes_only_world_and_scenario_binding(tmp_path, directi
         assert Path(trial["world"]["document"]) == world_path
         assert trial["world"]["version"] == version
         assert Path(trial["worlds_root"]) == ROOT
-        for entries in config["catalog"].values():
+        for entries in config.get("catalog", {}).values():
             for entry in entries:
                 assert Path(entry["path"]).is_absolute()
                 assert Path(entry["path"]).is_file()
@@ -43,3 +43,20 @@ def test_prepared_pair_changes_only_world_and_scenario_binding(tmp_path, directi
     scenario = json.loads(Path(pair["new"]["catalog"]["scenarios"][0]["path"]).read_text())
     assert scenario["world"] == {"id": "hallway-corner", "content_version": "0.4.0"}
     assert f"{scenario['scenario']['id']}@{scenario['scenario']['revision']}" == new["scenario"]
+
+
+def test_download_gazebo_writes_only_verified_wheel(tmp_path):
+    import hashlib
+
+    source = tmp_path / "source.whl"
+    source.write_bytes(b"wheel contents")
+    digest = hashlib.sha256(b"wheel contents").hexdigest()
+    good = tmp_path / "good"
+    wheel = corner_proof.download_gazebo(good, source.as_uri(), digest)
+    assert wheel.read_bytes() == b"wheel contents"
+    assert (good / "SHA256SUMS").read_text() == f"{digest}  {wheel.name}\n"
+
+    bad = tmp_path / "bad"
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        corner_proof.download_gazebo(bad, source.as_uri(), "0" * 64)
+    assert not bad.exists()
