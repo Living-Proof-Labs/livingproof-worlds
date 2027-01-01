@@ -27,13 +27,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Prepare configuration
+        run: python3 tools/corner_proof.py ${{ matrix.lane }} artifacts/corner-proof/${{ matrix.lane }}.json
       - name: Verify
         id: verify
         continue-on-error: true
         uses: Living-Proof-Labs/verify-action@9d66f8aa627b06c34231fdcc9626b6608f4884df # v2.0.30
         with:
           commit: ${{ github.event.pull_request.head.sha || github.sha }}
-          config: tools/corner-proof/${{ matrix.lane }}.json
+          config: artifacts/corner-proof/${{ matrix.lane }}.json
           output: ${{ runner.temp }}/corner-proof-${{ matrix.lane }}
           image: ${{ env.RUNTIME }}
           media: "true"
