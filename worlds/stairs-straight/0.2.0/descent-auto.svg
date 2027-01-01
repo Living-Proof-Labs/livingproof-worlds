@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 490" width="800" height="490" role="img" aria-labelledby="stairs-straight-0-2-0-title stairs-straight-0-2-0-desc">
+<title id="stairs-straight-0-2-0-title">Straight flight of stairs with raised landing — descent traversal, stairs-straight 0.2.0: top-down diagram</title>
+<desc id="stairs-straight-0-2-0-desc">Top-down diagram of stairs-straight 0.2.0: 9 hallways 1.50 m clear between 0.15 m walls, along a 6.00 m route route-down through (3.00, 0.00), (0.42, 0.00), (0.42, 0.00), (0.14, 0.00), (0.14, 0.00), (-0.14, 0.00), (-0.14, 0.00), (-0.42, 0.00), (-0.42, 0.00), (-3.00, 0.00). Entrance (IN) at (3.00, 0.00), end-bottom (OUT) at (-3.00, 0.00). Region landing from x = 0.50 to 2.90 m, y = -0.75 to 0.75 m. Spawns: spawn-bottom at (-2.50, 0.00) yaw 0°; spawn-top at (2.50, 0.00) yaw 180°.</desc>
+<style>:root{--bg:#ffffff;--text:#0f172a;--muted:#475569;--wall:#475569;--floor:#f1f5f9;--dim:#475569;--teal:#0f766e;--amber:#b45309;--spawn:#1d4ed8;--obstacle:#9d174d;--step:#1d4ed8;--ramp:#0f766e}@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--text:#e2e8f0;--muted:#94a3b8;--wall:#94a3b8;--floor:#1e293b;--dim:#94a3b8;--teal:#2dd4bf;--amber:#fbbf24;--spawn:#60a5fa;--obstacle:#f472b6;--step:#93c5fd;--ramp:#5eead4}}text{font-family:'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--text);font-size:12px}.title{font-family:'Instrument Serif', Georgia, 'Times New Roman', serif;font-size:18px}.muted{fill:var(--muted)}.dimtext{font-size:13px;fill:var(--muted)}.wall{fill:var(--wall)}.floor{fill:var(--floor)}.passage{fill:var(--teal);fill-opacity:.10;stroke:var(--teal);stroke-dasharray:6 4}.centre{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:2 4;fill:none}.end-top{fill:var(--teal)}.end-bottom{stroke:var(--amber);stroke-width:6;stroke-dasharray:10 6}.tag-in{fill:var(--teal);font-weight:700}.tag-out{fill:var(--amber);font-weight:700}.spawn{fill:var(--spawn)}.yaw{fill:var(--spawn);stroke:var(--bg);stroke-width:3;paint-order:stroke;stroke-linejoin:round}.leader{stroke:var(--muted);stroke-width:1;fill:none}.dim{stroke:var(--dim);stroke-width:1;fill:none}.axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}.tag-in,.tag-out{paint-order:stroke;stroke:var(--bg);stroke-width:4;stroke-linejoin:round}.threshold{fill:url(#hatch-threshold);stroke:var(--amber);stroke-width:1.5}.coaming{fill:url(#hatch-coaming);stroke:var(--amber);stroke-width:2.5}.obstacle{fill:url(#hatch-obstacle);stroke:var(--obstacle);stroke-width:1.5}.step{fill:var(--step);fill-opacity:.35;stroke:var(--step);stroke-width:1.5}.ramp{fill:url(#hatch-ramp);stroke:var(--ramp);stroke-width:1.5}.slope{stroke:var(--ramp);stroke-width:2;fill:none}.slopehead{fill:var(--ramp)}.flabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}.elevated{fill:var(--step);fill-opacity:.12;stroke:var(--step);stroke-dasharray:3 3}</style>
+<defs><pattern id="hatch-threshold" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-coaming" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,6 L6,0 M0,0 L6,6" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="hatch-obstacle" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M0,3 L6,3" stroke="var(--obstacle)" stroke-width="1.5"/></pattern><pattern id="hatch-ramp" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="var(--bg)"/><path d="M3,0 L3,6" stroke="var(--ramp)" stroke-width="1" stroke-opacity=".6"/></pattern></defs>
+<text class="title" x="16.0" y="34.0">Straight flight of stairs with raised landing — descent traversal · stairs-straight 0.2.0 · top view</text>
+<rect class="wall" x="16.0" y="51.0" width="16" height="8"/>
+<text x="38.0" y="60.0">wall</text>
+<rect class="passage" x="84.8" y="51.0" width="16" height="8"/>
+<text x="106.8" y="60.0">landing</text>
+<line class="centre" x1="175.2" y1="56.0" x2="191.2" y2="56.0"/>
+<text x="197.2" y="60.0">route-down</text>
+<rect class="end-top" x="336.4" y="51.0" width="5" height="10"/>
+<text x="352.4" y="60.0">IN end-top</text>
+<line class="end-bottom" x1="457.6" y1="51.0" x2="457.6" y2="61.0"/>
+<text x="471.6" y="60.0">OUT end-bottom</text>
+<circle class="spawn" cx="555.2" cy="56.0" r="4"/>
+<text x="569.2" y="60.0">spawn + yaw</text>
+<rect class="step" x="666.4" y="51.0" width="16" height="8"/>
+<text x="688.4" y="60.0">step</text>
+<rect class="floor" x="120.0" y="130.0" width="560.0" height="126.0"/>
+<rect class="wall" x="190.0" y="130.0" width="420.0" height="10.5"/>
+<rect class="wall" x="190.0" y="245.5" width="420.0" height="10.5"/>
+<rect class="elevated" x="435.0" y="140.5" width="168.0" height="105.0"/>
+<rect class="step" data-role="step" x="370.6" y="140.5" width="19.6" height="105.0"/>
+<rect class="step" data-role="step" x="390.2" y="140.5" width="19.6" height="105.0"/>
+<rect class="step" data-role="step" x="409.8" y="140.5" width="19.6" height="105.0"/>
+<rect class="step" data-role="step" x="429.4" y="140.5" width="250.6" height="105.0"/>
+<text class="flabel" text-anchor="middle" x="554.7" y="197.0">h 0.68</text>
+<rect class="passage" x="435.0" y="140.5" width="168.0" height="105.0"/>
+<text class="muted" text-anchor="middle" x="519.0" y="215.2">landing</text>
+<polyline class="centre" points="610.0,193.0 429.4,193.0 429.4,193.0 409.8,193.0 409.8,193.0 390.2,193.0 390.2,193.0 370.6,193.0 370.6,193.0 190.0,193.0"/>
+<polygon class="end-top" points="613.0,245.5 607.0,245.5 607.0,140.5 613.0,140.5"/>
+<text class="tag-in" x="620.0" y="197.2">IN</text>
+<line class="end-bottom" x1="190.0" y1="245.5" x2="190.0" y2="140.5"/>
+<text class="tag-out" text-anchor="end" x="180.0" y="197.2">OUT</text>
+<line class="dim" x1="154.0" y1="245.5" x2="154.0" y2="140.5"/>
+<line class="dim" x1="159.0" y1="245.5" x2="149.0" y2="245.5"/>
+<line class="dim" x1="159.0" y1="140.5" x2="149.0" y2="140.5"/>
+<text class="dimtext" x="162.0" y="250.1">1.50 m clear</text>
+<polygon class="yaw" points="231.0,196.0 245.0,196.0 245.0,202.0 255.0,193.0 245.0,184.0 245.0,190.0 231.0,190.0"/>
+<circle class="spawn" cx="225.0" cy="193.0" r="6"/>
+<line class="leader" x1="225.0" y1="193.0" x2="225.0" y2="270.0"/>
+<text x="99.0" y="282.0">spawn-bottom (-2.50, 0.00) · yaw 0°</text>
+<polygon class="yaw" points="569.0,190.0 555.0,190.0 555.0,184.0 545.0,193.0 555.0,202.0 555.0,196.0 569.0,196.0"/>
+<circle class="spawn" cx="575.0" cy="193.0" r="6"/>
+<line class="leader" x1="575.0" y1="193.0" x2="575.0" y2="290.0"/>
+<text x="456.2" y="302.0">spawn-top (2.50, 0.00) · yaw 180°</text>
+<text class="muted" x="16.0" y="332.0">Raised and inclined geometry (heights above the floor top, z = 0)</text>
+<rect class="step" x="16.0" y="341.0" width="16" height="8"/>
+<text x="38.0" y="350.0">stair-1: step 0.28 x 1.50 m, top z 0.17 m</text>
+<rect class="step" x="400.0" y="341.0" width="16" height="8"/>
+<text x="422.0" y="350.0">stair-2: step 0.28 x 1.50 m, top z 0.34 m</text>
+<rect class="step" x="16.0" y="359.0" width="16" height="8"/>
+<text x="38.0" y="368.0">stair-3: step 0.28 x 1.50 m, top z 0.51 m</text>
+<rect class="step" x="400.0" y="359.0" width="16" height="8"/>
+<text x="422.0" y="368.0">landing-top: step 3.58 x 1.50 m, top z 0.68 m</text>
+<rect class="elevated" x="16.0" y="377.0" width="16" height="8"/>
+<text x="38.0" y="386.0">end-top: segment on a raised surface, z 0.68 m</text>
+<rect class="elevated" x="400.0" y="377.0" width="16" height="8"/>
+<text x="422.0" y="386.0">landing: region on a raised surface, z 0.68 m</text>
+<rect class="elevated" x="16.0" y="395.0" width="16" height="8"/>
+<text x="38.0" y="404.0">route-up: polyline on a raised surface, z 0.68 m</text>
+<rect class="elevated" x="400.0" y="395.0" width="16" height="8"/>
+<text x="422.0" y="404.0">route-down: polyline on a raised surface, z 0.68 m</text>
+<rect class="elevated" x="16.0" y="413.0" width="16" height="8"/>
+<text x="38.0" y="422.0">spawn-top: pose on a raised surface, z 0.68 m</text>
+<line class="axis" x1="20.0" y1="470.0" x2="42.0" y2="470.0"/>
+<line class="axis" x1="20.0" y1="470.0" x2="20.0" y2="448.0"/>
+<polygon class="axishead" points="48.0,470.0 41.0,466.0 41.0,474.0"/>
+<polygon class="axishead" points="20.0,442.0 16.0,449.0 24.0,449.0"/>
+<text x="51.0" y="474.0">+x</text>
+<text x="27.0" y="446.0">+y</text>
+<text class="dimtext" text-anchor="middle" x="400.0" y="474.0">route-down: 6.00 m from end-top to end-bottom</text>
+</svg>

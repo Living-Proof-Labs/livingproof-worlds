@@ -102,7 +102,7 @@ def _vars(theme: str, features: bool = False) -> str:
     )
 
 
-def _style(mode: str, features: bool = False) -> str:
+def _style(mode: str, features: bool = False, halo_tags: bool = False) -> str:
     rules = (
         "text{font-family:" + TEXT_FONT + ";fill:var(--text);font-size:" + f"{FS_LABEL}px" + "}"
         ".title{font-family:" + TITLE_FONT + ";font-size:" + f"{FS_TITLE}px" + "}"
@@ -118,6 +118,8 @@ def _style(mode: str, features: bool = False) -> str:
         ".dim{stroke:var(--dim);stroke-width:1;fill:none}"
         ".axis{stroke:var(--text);stroke-width:1.5;fill:none}.axishead{fill:var(--text)}"
     )
+    if halo_tags:
+        rules += ".tag-in,.tag-out{paint-order:stroke;stroke:var(--bg);stroke-width:4;stroke-linejoin:round}"
     if features:
         rules += FEATURE_STYLE
     if mode == "auto":
@@ -139,14 +141,23 @@ def describe(world: dict) -> str:
     if world["format"] != validate.STRAIGHT:
         return describe_plan(world)
     d = world["dimensions"]
+    floor = next(g for g in world["geometry"] if g["role"] == "floor")
+    floor_length = floor["size"][0]
     places = {p["name"]: p for p in world["places"]}
-    parts = [
-        (
+    if abs(floor_length - d["length"]) <= validate.EPS:
+        lead = (
             f"Top-down diagram of {world['id']} {world['content_version']}: a "
             f"{f(d['length'])} m long hallway, {f(d['clear_width'])} m clear between two "
             f"{f(d['wall_thickness'])} m walls, open at both ends."
         )
-    ]
+    else:
+        lead = (
+            f"Top-down diagram of {world['id']} {world['content_version']}: a "
+            f"{f(d['length'])} m long walled hallway on a {f(floor_length)} m floor, "
+            f"{f(d['clear_width'])} m clear between two {f(d['wall_thickness'])} m walls, "
+            "open at both ends."
+        )
+    parts = [lead]
     if "entrance" in places and "exit" in places:
         parts.append(
             f"Entrance (IN) at x = {f(places['entrance']['reference'][0])}, "
@@ -340,7 +351,11 @@ def layout(world: dict) -> dict:
         body.append(
             f'<line class="dim" x1="{f(x, 1)}" y1="{f(yd - 5, 1)}" x2="{f(x, 1)}" y2="{f(yd + 5, 1)}"/>'
         )
-    length_text = f"{f(d['length'])} m length"
+    floor_length = xmax - xmin
+    if abs(floor_length - d["length"]) <= validate.EPS:
+        length_text = f"{f(d['length'])} m length"
+    else:
+        length_text = f"{f(floor_length)} m floor ({f(d['length'])} m walls)"
     ty = yd + 6 + FS_DIM
     tbox("dim length", (x0 + x1) / 2, ty, length_text, FS_DIM, "middle")
     body.append(
@@ -730,6 +745,10 @@ def _has_features(world: dict) -> bool:
 def render_svg(world: dict, mode: str = "auto") -> str:
     lay = layout(world)
     sid = f"{world['id']}-{world['content_version'].replace('.', '-')}"
+    has_features = _has_features(world)
+    halo_tags = (
+        has_features and world.get("specification", {}).get("world_contract_revision") == "0.6.0"
+    )
     out = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         (
@@ -742,7 +761,7 @@ def render_svg(world: dict, mode: str = "auto") -> str:
             f"{esc(world['content_version'])}: top-down diagram</title>"
         ),
         f'<desc id="{sid}-desc">{esc(describe(world))}</desc>',
-        _style(mode, _has_features(world)),
+        _style(mode, has_features, halo_tags=halo_tags),
         *lay["body"],
         "</svg>",
     ]
@@ -788,9 +807,18 @@ def render_readme(world: dict, notes: dict[str, str]) -> str:
     d = world["dimensions"]
     spec = world["specification"]
     if world["format"] == validate.STRAIGHT:
+        floor = next(g for g in world["geometry"] if g["role"] == "floor")
+        floor_length = floor["size"][0]
+        if abs(floor_length - d["length"]) <= validate.EPS:
+            length_rows = [("Length (floor and walls along +x)", d["length"])]
+        else:
+            length_rows = [
+                ("Length (walls along +x)", d["length"]),
+                ("Floor length (along +x)", floor_length),
+            ]
         rows = [
             ("Clear width (between inner wall faces)", d["clear_width"]),
-            ("Length (floor and walls along +x)", d["length"]),
+            *length_rows,
             ("Wall height (from floor top)", d["wall_height"]),
             ("Wall thickness", d["wall_thickness"]),
             ("Exterior width", d["exterior_width"]),

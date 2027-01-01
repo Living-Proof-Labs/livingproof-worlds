@@ -1,0 +1,15 @@
+{
+  "id": "ramp-industrial",
+  "content_version": "0.2.0",
+  "files": {
+    "README.md": "d29ab693abc36b18062db4ccd5c5ac597c5de4a5429d7b1db30d1e7c3bd92951",
+    "ascent-auto.svg": "a5db18f80d492febc950a5835949ee5b50c7a49b47552dc41f449786eeec1016",
+    "ascent-dark.svg": "2815b57ca864b3199bcb76c5bf69da5dfd231724dbbb6210f163ff68213c91dc",
+    "ascent-light.svg": "769125f804b9327dc2355841efc6e34e5493f01dc63cedb70e211cbf9c52a64e",
+    "descent-auto.svg": "42863d9ed3eb201a60b507952cbf41a31f3033846e04cc26f347a8d57964a165",
+    "descent-dark.svg": "8b4e7525fb086354f561322212c33cc6f58963b670511ef24905956525ff1f8d",
+    "descent-light.svg": "9c48fc83044b91d6d3b4386bd801788d41c9acb651ce131515174f8d75991563",
+    "notes.md": "7a11067521254b6ad3fe7b8ec50443f942e17cff40cab3b50c602f4e5cc689fc",
+    "world.json": "a9cf662aacef5de568f6f089fe23177491e1c02dd1067f10fc11fbb0d8f50bf9"
+  }
+}

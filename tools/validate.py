@@ -209,20 +209,39 @@ def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryErr
     return []
 
 
-def _supports_finish_line(start: tuple, end: tuple, floor: dict) -> bool:
-    """Whether one level floor box supports the whole edge swept 1.0 m outward (0.6.0)."""
-    if floor.get("type", "box") != "box":
-        return False
-    if abs(floor["centre"][2] + floor["size"][2] / 2) > EPS:
+def _swept_on_box(start: tuple, end: tuple, box: dict) -> bool:
+    """Whether one axis-aligned box covers edge start->end swept 1.0 m outward."""
+    if box.get("type", "box") != "box":
         return False
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = math.sqrt(dx * dx + dy * dy)
     nx, ny = dy / length, -dx / length
     corners = [q for point in (start, end) for q in (point, (point[0] + nx, point[1] + ny))]
     return all(
-        abs(q[k] - floor["centre"][k]) <= floor["size"][k] / 2 + EPS
-        for q in corners
-        for k in (0, 1)
+        abs(q[k] - box["centre"][k]) <= box["size"][k] / 2 + EPS for q in corners for k in (0, 1)
+    )
+
+
+def _supports_finish_line(start: tuple, end: tuple, floor: dict) -> bool:
+    """Whether one level floor box supports the whole edge swept 1.0 m outward (0.6.0)."""
+    if floor.get("type", "box") != "box":
+        return False
+    if abs(floor["centre"][2] + floor["size"][2] / 2) > EPS:
+        return False
+    return _swept_on_box(start, end, floor)
+
+
+def _supports_elevated_finish_line(start: tuple, end: tuple, segment: dict, world: dict) -> bool:
+    """Whether one level step box at the segment's elevation supports the 1.0 m outward sweep."""
+    zs = [pt[2] for pt in (*segment["points"], segment["reference"])]
+    target_z = zs[0]
+    if any(abs(z - target_z) > SURFACE_TOL_M for z in zs):
+        return False
+    return any(
+        g["role"] == "step"
+        and abs(geo.top(g) - target_z) <= SURFACE_TOL_M
+        and _swept_on_box(start, end, g)
+        for g in world["geometry"]
     )
 
 
@@ -259,16 +278,24 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
             continue
         floor_edges.add(name)
         finish = kind == "finish-line"
+        segment = places.get(name)
         if finish:
             if world.get("specification", {}).get("world_contract_revision") != "0.6.0":
                 errors.append(BoundaryError("finish-line-revision", name))
             if name not in finishes:
                 errors.append(BoundaryError("finish-line-not-finish", name))
-            if not any(_supports_finish_line(start, end, f) for f in floors):
+            elevated = (
+                world.get("format") == FORMAT_04
+                and segment is not None
+                and segment["type"] == "segment"
+                and any(pt[2] > EPS for pt in (*segment["points"], segment["reference"]))
+            )
+            if not any(_supports_finish_line(start, end, f) for f in floors) or (
+                elevated and not _supports_elevated_finish_line(start, end, segment, world)
+            ):
                 errors.append(BoundaryError("finish-line-unsupported", name))
         elif not any(_on_one_side(start, end, f, tol) for f in floors):
             errors.append(BoundaryError("floor-edge-off-floor", name))
-        segment = places.get(name)
         if segment is not None and segment["type"] == "segment":
             ends = sorted(tuple(pt[:2]) for pt in segment["points"])
             if any(_dist(p, q) > tol for p, q in zip(ends, sorted([start, end]))):
@@ -630,9 +657,18 @@ def straight_hallway_errors(world: dict) -> list[str]:
     half_w, half_l = d["clear_width"] / 2, d["length"] / 2
     if abs(d["exterior_width"] - (d["clear_width"] + 2 * d["wall_thickness"])) > EPS:
         errors.append("INVALID dimensions: exterior_width != clear_width + 2 * wall_thickness")
+    exit_is_finish_line = world.get("specification", {}).get(
+        "world_contract_revision"
+    ) == "0.6.0" and any(
+        e.get("name") == "exit" and e.get("kind") == "finish-line"
+        for e in world.get("boundaries", {}).get("edges", [])
+    )
     for g in world["geometry"]:
         (cx, cy, cz), (sx, sy, sz) = g["centre"], g["size"]
-        if abs(sx - d["length"]) > EPS or abs(cx) > EPS:
+        if g["role"] == "floor" and exit_is_finish_line:
+            if abs((cx - sx / 2) + half_l) > EPS or (cx + sx / 2) < half_l - EPS:
+                errors.append(f"INVALID {g['name']}: must span x = -length/2 to at least +length/2")
+        elif abs(sx - d["length"]) > EPS or abs(cx) > EPS:
             errors.append(f"INVALID {g['name']}: must span x = ±length/2")
         if g["role"] == "floor":
             if abs(cz + sz / 2) > EPS or abs(sz - d["floor_thickness"]) > EPS:

@@ -1,0 +1,12 @@
+{
+  "id": "hallway-open",
+  "content_version": "0.9.0",
+  "files": {
+    "README.md": "bc905c1ceec04e9d06e8992fc3fd9803b9a71a561c17f82fb3aa4137b825b410",
+    "notes.md": "d2b6da4eaa5ccdd83721dfdf629ec55faf4c7c4a60c7940e1fd231edd03665e5",
+    "world-dark.svg": "2eebb7b0a2ce83f31813e56ed514f158f3fbaf81ef3f7004308c6c136f5d7297",
+    "world-light.svg": "0a893eff8b5de1bafb2989137b960f0dc2339999160559f8fc8dc462dab83f10",
+    "world.json": "36af7849fcd1b51740f11c5b3298e50f31074982340eec0f24d376755edb865a",
+    "world.svg": "afb72869ad69aaa909eeb14bc164bc1909fd681aa0df49d9d8b14f973b2635e2"
+  }
+}
