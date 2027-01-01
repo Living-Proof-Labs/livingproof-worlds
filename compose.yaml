@@ -4,7 +4,7 @@
 # Renovate keeps this pin on the latest released image.
 services:
   tooling:
-    image: ghcr.io/living-proof-labs/livingproof:17.9.32-development@sha256:03f5a52b64323c9dfdd059af3505d695b08bbd7b78aed61c4fbeec6eb1da4e10
+    image: ghcr.io/living-proof-labs/livingproof:17.9.37-development@sha256:efaa84e9e90c80820be006019d77f8b461283d72fe40cdfa4b66cf999d8eea51
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     working_dir: /workspace/worlds
     environment:
