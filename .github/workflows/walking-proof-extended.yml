@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Extended walking finish-line proof
+on:
+  pull_request:
+    paths:
+      - .github/workflows/walking-proof-extended.yml
+      - tools/walking_proof_extended.py
+      - tools/walking-proof-extended/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gazebo:
+    name: Go1 Gazebo extended walking proof (${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - gazebo-old-ramp-industrial-incline
+          - gazebo-new-ramp-industrial-incline
+          - gazebo-old-hallway-coaming-step-over
+          - gazebo-new-hallway-coaming-step-over
+          - gazebo-old-hallway-threshold-5cm
+          - gazebo-new-hallway-threshold-5cm
+          - gazebo-old-hallway-threshold-15cm
+          - gazebo-new-hallway-threshold-15cm
+          - gazebo-old-hallway-doorway-90cm
+          - gazebo-new-hallway-doorway-90cm
+          - gazebo-old-hallway-doorway-80cm
+          - gazebo-new-hallway-doorway-80cm
+          - gazebo-old-hallway-watertight-doorway
+          - gazebo-new-hallway-watertight-doorway
+    env:
+      RUNTIME: ghcr.io/living-proof-labs/livingproof-gazebo:17.9.37@sha256:689887dbc804935ddb8ac33254e6c113251a4a23842c70458f219cfa51a11f32
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Download pinned Gazebo simulator wheel
+        run: python3 tools/walking_proof_extended.py download-gazebo "${{ runner.temp }}/gazebo-wheel"
+
+      - name: Pull the selected livingproof-gazebo image
+        id: base-image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: load-image
+          image-ref: ${{ env.RUNTIME }}
+
+      # Enable include-system-site-packages instead of setting PYTHONPATH so /opt/livingproof
+      # keeps precedence over Ubuntu's python3-protobuf=3.21.12 while exposing gz.math7 and gz.sim8.
+      # Persist LIVINGPROOF_IMAGE_REF so provenance.image records the pinned Gazebo base digest.
+      - name: Overlay the released Gazebo simulator wheel onto the image
+        id: image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: prepare-image
+          base-image: ${{ steps.base-image.outputs.image }}
+          wheel-dir: ${{ runner.temp }}/gazebo-wheel
+          env: |
+            LIVINGPROOF_IMAGE_REF=${{ env.RUNTIME }}
+          post-install: |
+            sed -i 's/^include-system-site-packages = .*/include-system-site-packages = true/' /opt/livingproof/pyvenv.cfg
+            grep -q '^include-system-site-packages = true$' /opt/livingproof/pyvenv.cfg
+            /opt/livingproof/bin/python -c "import google.protobuf, gz.math7, gz.sim8; from livingproof_sim import ControlledSimulator, load_sim; sim = load_sim('gazebo'); print('protobuf', google.protobuf.__version__); assert not google.protobuf.__version__.startswith('3.'), google.protobuf.__version__; assert type(sim).__name__ == 'GazeboSimulator'; assert isinstance(sim, ControlledSimulator)"
+
+      - name: Put the Gazebo image command first on PATH
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: setup-shim
+          image: ${{ steps.image.outputs.image }}
+
+      - name: Require gazebo simulator in the prepared image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: check-image
+          image: ${{ steps.image.outputs.image }}
+          mock: pass
+          sim: gazebo
+
+      - name: Prepare configuration
+        run: python3 tools/walking_proof_extended.py prepare ${{ matrix.lane }} artifacts/walking-proof-extended/${{ matrix.lane }}.json
+      - name: Verify
+        id: verify
+        continue-on-error: true
+        uses: Living-Proof-Labs/verify-action@d6d98f324c04b8140450b6108727eb0de084af8d # v2.0.32
+        with:
+          commit: ${{ github.event.pull_request.head.sha || github.sha }}
+          config: artifacts/walking-proof-extended/${{ matrix.lane }}.json
+          output: ${{ runner.temp }}/walking-proof-extended-${{ matrix.lane }}
+          media: "true"
+      - name: Save results
+        id: results
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/livingproof-results-github-actions@75635ed9ef476a93a40e91990651e16bb8393cf5 # v4.10.1
+        with:
+          source: ${{ runner.temp }}/walking-proof-extended-${{ matrix.lane }}
+          run-id: ${{ steps.verify.outputs.run_id }}
+      - name: Report
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/report-action@921562a7461a3defce6087cfc531beb500bb7ca4 # v1.14.2
+        with:
+          target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
+          output: ${{ runner.temp }}/walking-report-extended-${{ matrix.lane }}
+          artifact-name: walking-proof-extended-report-${{ matrix.lane }}
+          image: ${{ env.RUNTIME }}
+      - name: Require a saved run
+        if: ${{ !cancelled() && steps.verify.outputs.run_id == '' }}
+        run: exit 1
+
+  mujoco:
+    name: Go1 MuJoCo walking proof (${{ matrix.lane }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - mujoco-old-hallway-open
+          - mujoco-new-hallway-open
+          - mujoco-old-floor-uneven
+          - mujoco-new-floor-uneven
+          - mujoco-old-ramp-ada-incline
+          - mujoco-new-ramp-ada-incline
+          - mujoco-old-ramp-ada-decline
+          - mujoco-new-ramp-ada-decline
+          - mujoco-old-ramp-industrial-incline
+          - mujoco-new-ramp-industrial-incline
+          - mujoco-old-stairs-ascent
+          - mujoco-new-stairs-ascent
+          - mujoco-old-stairs-descent
+          - mujoco-new-stairs-descent
+    env:
+      RUNTIME: ghcr.io/living-proof-labs/livingproof:17.9.41@sha256:aebb962f061310f8e0ad8b4bf1dc770c8558900443efef411fb0c524622d70c6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Download pinned MuJoCo simulator wheel
+        run: python3 tools/walking_proof_extended.py download-mujoco "${{ runner.temp }}/mujoco-wheel"
+
+      - name: Pull the selected livingproof runtime image
+        id: base-image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: load-image
+          image-ref: ${{ env.RUNTIME }}
+
+      - name: Overlay the released MuJoCo simulator wheel onto the image
+        id: image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: prepare-image
+          base-image: ${{ steps.base-image.outputs.image }}
+          wheel-dir: ${{ runner.temp }}/mujoco-wheel
+          env: |
+            LIVINGPROOF_IMAGE_REF=${{ env.RUNTIME }}
+          post-install: |
+            /opt/livingproof/bin/python -c "import importlib.metadata; from livingproof_sim import ControlledSimulator, load_sim; sim = load_sim('mujoco'); ver = importlib.metadata.version('livingproof-sim-mujoco'); print('livingproof-sim-mujoco', ver); assert ver == '9.8.5', ver; assert type(sim).__name__ == 'MujocoSimulator'; assert isinstance(sim, ControlledSimulator)"
+
+      - name: Put the MuJoCo image command first on PATH
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: setup-shim
+          image: ${{ steps.image.outputs.image }}
+
+      - name: Require mujoco simulator in the prepared image
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        with:
+          step: check-image
+          image: ${{ steps.image.outputs.image }}
+          mock: pass
+          sim: mujoco
+
+      - name: Prepare configuration
+        run: python3 tools/walking_proof_extended.py prepare ${{ matrix.lane }} artifacts/walking-proof-extended/${{ matrix.lane }}.json
+      - name: Verify
+        id: verify
+        continue-on-error: true
+        uses: Living-Proof-Labs/verify-action@d6d98f324c04b8140450b6108727eb0de084af8d # v2.0.32
+        with:
+          commit: ${{ github.event.pull_request.head.sha || github.sha }}
+          config: artifacts/walking-proof-extended/${{ matrix.lane }}.json
+          output: ${{ runner.temp }}/walking-proof-extended-${{ matrix.lane }}
+          media: "true"
+      - name: Save results
+        id: results
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/livingproof-results-github-actions@75635ed9ef476a93a40e91990651e16bb8393cf5 # v4.10.1
+        with:
+          source: ${{ runner.temp }}/walking-proof-extended-${{ matrix.lane }}
+          run-id: ${{ steps.verify.outputs.run_id }}
+      - name: Report
+        if: ${{ !cancelled() && steps.verify.outputs.run_id != '' }}
+        uses: Living-Proof-Labs/report-action@921562a7461a3defce6087cfc531beb500bb7ca4 # v1.14.2
+        with:
+          target: ${{ github.repository }}#${{ steps.results.outputs.artifact-id }}
+          output: ${{ runner.temp }}/walking-report-extended-${{ matrix.lane }}
+          artifact-name: walking-proof-extended-report-${{ matrix.lane }}
+          image: ${{ env.RUNTIME }}
+      - name: Require a saved run
+        if: ${{ !cancelled() && steps.verify.outputs.run_id == '' }}
+        run: exit 1

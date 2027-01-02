@@ -1,0 +1,29 @@
+{
+  "format": "livingproof-verifier-config/2.0.0",
+  "trial": {
+    "name": "go1-mujoco-walk-ramp-ada-decline-old-0.1.0",
+    "configuration": "playground",
+    "scenario": "walk-ramp-ada-decline@0.1.0",
+    "world": {
+      "document": "../../worlds/ramp-ada/0.1.0/world.json",
+      "id": "ramp-ada",
+      "version": "0.1.0"
+    },
+    "command": {
+      "velocity_command": [
+        0.5,
+        0,
+        0
+      ]
+    },
+    "robot": "unitree-go1@4.7.1",
+    "sim": "mujoco@9.8.5",
+    "worlds_root": "../.."
+  },
+  "evaluators": [
+    {
+      "package": "livingproof-evaluator-scenario",
+      "version": "2.10.2"
+    }
+  ]
+}

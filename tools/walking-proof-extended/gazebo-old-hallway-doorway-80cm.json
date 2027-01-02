@@ -1,0 +1,29 @@
+{
+  "format": "livingproof-verifier-config/2.0.0",
+  "trial": {
+    "name": "go1-gazebo-walk-hallway-doorway-80cm-old-0.7.0",
+    "configuration": "playground",
+    "scenario": "walk-hallway-doorway-80cm@0.1.0",
+    "world": {
+      "document": "../../worlds/hallway-open/0.7.0/world.json",
+      "id": "hallway-open",
+      "version": "0.7.0"
+    },
+    "command": {
+      "velocity_command": [
+        0.5,
+        0,
+        0
+      ]
+    },
+    "robot": "unitree-go1@4.6.16",
+    "sim": "gazebo@2.12.0",
+    "worlds_root": "../.."
+  },
+  "evaluators": [
+    {
+      "package": "livingproof-evaluator-scenario",
+      "version": "2.8.4"
+    }
+  ]
+}
