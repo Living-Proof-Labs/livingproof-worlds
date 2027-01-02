@@ -210,7 +210,12 @@ def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryErr
 
 
 def _is_finite_number(value: object) -> bool:
-    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _is_level_box(box: dict) -> bool:
@@ -240,7 +245,7 @@ def _supports_finish_line(start: tuple, end: tuple, floor: dict) -> bool:
     """Whether one level floor box supports the whole edge swept 1.0 m outward (0.6.0)."""
     if not _is_level_box(floor):
         return False
-    if abs(floor["centre"][2] + floor["size"][2] / 2) > EPS:
+    if not (abs(floor["centre"][2] + floor["size"][2] / 2) <= EPS):
         return False
     return _swept_on_box(start, end, floor)
 

@@ -340,8 +340,13 @@ def test_new_0_4_readmes_descriptions_and_tag_halos():
         ({"roll_deg": -0.5},),
         ({"yaw_deg": 2.0},),
         ({"pitch_deg": float("nan")},),
+        ({"pitch_deg": float("inf")},),
+        ({"pitch_deg": "5"},),
+        ({"pitch_deg": False},),
         ({"pitch_deg": True},),
+        ({"type": "steps"},),
         ({"axis": "x"},),
+        ({"axis": "x", "pitch_deg": 0},),
         ({"rotation": [0.0, 0.0, 0.1]},),
         ({"quaternion": [0.0, 0.0, 0.0, 1.0]},),
         ({"matrix": [1, 0, 0, 0]},),
@@ -378,6 +383,18 @@ def test_elevated_finish_line_rejects_floating_and_zero_height_steps():
         zero_height
     )
 
+    neg_thickness = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    landing = geometry(neg_thickness, "landing-top")
+    landing["size"][2] = -0.2
+    landing["centre"][2] = -0.1
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(
+        neg_thickness
+    )
+
+    nan_floor = copy.deepcopy(load("floor-uneven", "0.2.0"))
+    geometry(nan_floor, "floor")["centre"][2] = float("nan")
+    assert BoundaryError("finish-line-unsupported", "exit") in validate.boundary_errors(nan_floor)
+
 
 def test_elevated_finish_line_checks_per_point_tolerance_and_invalid_z():
     # Each point is within 1 mm of points[0], and landing top is within 1 mm of points[0],
@@ -403,11 +420,37 @@ def test_elevated_finish_line_checks_per_point_tolerance_and_invalid_z():
     end_top["reference"][2] = 0.6804
     assert validate.boundary_errors(tight) == []
 
-    for bad_z in (-0.1, float("nan"), float("inf"), True, "0.68", None):
+    for bad_z in (-0.1, float("nan"), float("inf"), False, True, "0.68", None, 10**400):
         bad = copy.deepcopy(load("stairs-straight", "0.2.0"))
         end_top = next(p for p in bad["places"] if p["name"] == "end-top")
         end_top["reference"][2] = bad_z
         assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(bad)
+
+    all_nan = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    end_top = next(p for p in all_nan["places"] if p["name"] == "end-top")
+    end_top["points"][0][2] = float("nan")
+    end_top["points"][1][2] = float("nan")
+    end_top["reference"][2] = float("nan")
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(all_nan)
+
+    false_on_0_1 = copy.deepcopy(load("hallway-open", "0.9.0"))
+    exit_place = next(p for p in false_on_0_1["places"] if p["name"] == "exit")
+    exit_place["reference"][2] = False
+    assert BoundaryError("finish-line-unsupported", "exit") in validate.boundary_errors(
+        false_on_0_1
+    )
+
+    neg_with_step = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    landing = geometry(neg_with_step, "landing-top")
+    landing["centre"][2] = -0.025
+    landing["size"][2] = 0.05
+    end_top = next(p for p in neg_with_step["places"] if p["name"] == "end-top")
+    end_top["points"][0][2] = -0.05
+    end_top["points"][1][2] = -0.05
+    end_top["reference"][2] = -0.05
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(
+        neg_with_step
+    )
 
     neg_on_0_1 = copy.deepcopy(load("hallway-open", "0.9.0"))
     exit_place = next(p for p in neg_on_0_1["places"] if p["name"] == "exit")
@@ -430,8 +473,21 @@ def test_elevated_finish_line_checks_per_point_tolerance_and_invalid_z():
         bad_ref_none
     )
 
+    omitted_ref = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    end_top = next(p for p in omitted_ref["places"] if p["name"] == "end-top")
+    del end_top["reference"]
+    assert validate.boundary_errors(omitted_ref) == []
 
-def test_finish_line_accepts_explicit_zero_angles_and_zero_floor_tolerance():
+    points_2d = copy.deepcopy(load("stairs-straight", "0.2.0"))
+    end_top = next(p for p in points_2d["places"] if p["name"] == "end-top")
+    end_top["points"] = [pt[:2] for pt in end_top["points"]]
+    del end_top["reference"]
+    assert BoundaryError("finish-line-unsupported", "end-top") in validate.boundary_errors(
+        points_2d
+    )
+
+
+def test_finish_line_accepts_explicit_zero_angles():
     level = copy.deepcopy(load("stairs-straight", "0.2.0"))
     geometry(level, "floor").update({"pitch_deg": 0.0, "roll_deg": 0, "yaw_deg": 0.0})
     geometry(level, "landing-top").update({"pitch_deg": 0.0, "roll_deg": 0, "yaw_deg": 0.0})
