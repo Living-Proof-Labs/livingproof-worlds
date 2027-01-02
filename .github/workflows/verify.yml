@@ -24,7 +24,7 @@ jobs:
     # Run directly in the published shared development image (livingproof-worlds#97),
     # bypassing the local Dockerfile/Compose build and Docker Hub pulls.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.9.41-development@sha256:2ab53ae0d274ae0cffe443745c2a39a7fcd6fc72b738ed05154fc2d032ba95f1
+      image: ghcr.io/living-proof-labs/livingproof:17.9.42-development@sha256:16f27a50e46d5cfc10f809e5e7fe412fab5db99eaf0ee13db3da5c71def06b2e
       options: --user root
     defaults:
       run:
@@ -206,7 +206,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Build tagged wheel, source archive, and checksums
         id: package
-        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@3e95de7fbab6f23e5659438278026e3ec9c70978 # v1.4.16
+        uses: Living-Proof-Labs/pypi-action/.github/actions/package-python@1e6a9970905b63181d77cebcd00c70d3bc52f297 # v1.4.17
         with:
           out-dir: dist
           smoke-import: livingproof_worlds
@@ -273,7 +273,7 @@ jobs:
       group: queue-pypi-${{ needs.release.outputs.git-tag }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@3e95de7fbab6f23e5659438278026e3ec9c70978 # v1.4.16
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@1e6a9970905b63181d77cebcd00c70d3bc52f297 # v1.4.17
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ needs.release.outputs.commit }}
