@@ -47,7 +47,7 @@ jobs:
 
       - name: Pull the selected livingproof-gazebo image
         id: base-image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: load-image
           image-ref: ${{ env.RUNTIME }}
@@ -57,7 +57,7 @@ jobs:
       # Persist LIVINGPROOF_IMAGE_REF so provenance.image records the pinned Gazebo base digest.
       - name: Overlay the released Gazebo simulator wheel onto the image
         id: image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: prepare-image
           base-image: ${{ steps.base-image.outputs.image }}
@@ -70,13 +70,13 @@ jobs:
             /opt/livingproof/bin/python -c "import google.protobuf, gz.math7, gz.sim8; from livingproof_sim import ControlledSimulator, load_sim; sim = load_sim('gazebo'); print('protobuf', google.protobuf.__version__); assert not google.protobuf.__version__.startswith('3.'), google.protobuf.__version__; assert type(sim).__name__ == 'GazeboSimulator'; assert isinstance(sim, ControlledSimulator)"
 
       - name: Put the Gazebo image command first on PATH
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: setup-shim
           image: ${{ steps.image.outputs.image }}
 
       - name: Require gazebo simulator in the prepared image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: check-image
           image: ${{ steps.image.outputs.image }}
@@ -150,14 +150,14 @@ jobs:
 
       - name: Pull the selected livingproof runtime image
         id: base-image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: load-image
           image-ref: ${{ env.RUNTIME }}
 
       - name: Overlay the released MuJoCo simulator wheel onto the image
         id: image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: prepare-image
           base-image: ${{ steps.base-image.outputs.image }}
@@ -168,13 +168,13 @@ jobs:
             /opt/livingproof/bin/python -c "import importlib.metadata; from livingproof_sim import ControlledSimulator, load_sim; sim = load_sim('mujoco'); ver = importlib.metadata.version('livingproof-sim-mujoco'); print('livingproof-sim-mujoco', ver); assert ver == '9.8.5', ver; assert type(sim).__name__ == 'MujocoSimulator'; assert isinstance(sim, ControlledSimulator)"
 
       - name: Put the MuJoCo image command first on PATH
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: setup-shim
           image: ${{ steps.image.outputs.image }}
 
       - name: Require mujoco simulator in the prepared image
-        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@faa08c6a5d48c046cb4208640484391a954dddfb # v17.9.41
+        uses: Living-Proof-Labs/livingproof/.github/actions/system-test@7a61701007082fc53eb45a5c9165bb91ad024515 # v17.9.42
         with:
           step: check-image
           image: ${{ steps.image.outputs.image }}
