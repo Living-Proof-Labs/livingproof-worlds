@@ -209,9 +209,28 @@ def _polygon_errors(names: list[str], vertices: list[tuple]) -> list[BoundaryErr
     return []
 
 
-def _swept_on_box(start: tuple, end: tuple, box: dict) -> bool:
-    """Whether one axis-aligned box covers edge start->end swept 1.0 m outward."""
+def _is_finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _is_level_box(box: dict) -> bool:
+    """Whether a geometry item is an unrotated axis-aligned box (specs v5.8.1)."""
     if box.get("type", "box") != "box":
+        return False
+    for key in ("pitch_deg", "roll_deg", "yaw_deg"):
+        if key in box and (not _is_finite_number(box[key]) or abs(box[key]) > EPS):
+            return False
+    return all(key not in box for key in ("axis", "rotation", "quaternion", "matrix", "transform"))
+
+
+def _swept_on_box(start: tuple, end: tuple, box: dict) -> bool:
+    """Whether one level axis-aligned box covers edge start->end swept 1.0 m outward."""
+    if not _is_level_box(box):
         return False
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = math.sqrt(dx * dx + dy * dy)
@@ -224,22 +243,28 @@ def _swept_on_box(start: tuple, end: tuple, box: dict) -> bool:
 
 def _supports_finish_line(start: tuple, end: tuple, floor: dict) -> bool:
     """Whether one level floor box supports the whole edge swept 1.0 m outward (0.6.0)."""
-    if floor.get("type", "box") != "box":
+    if not _is_level_box(floor):
         return False
-    if abs(floor["centre"][2] + floor["size"][2] / 2) > EPS:
+    if not (abs(floor["centre"][2] + floor["size"][2] / 2) <= EPS):
         return False
     return _swept_on_box(start, end, floor)
 
 
-def _supports_elevated_finish_line(start: tuple, end: tuple, segment: dict, world: dict) -> bool:
-    """Whether one level step box at the segment's elevation supports the 1.0 m outward sweep."""
-    zs = [pt[2] for pt in (*segment["points"], segment["reference"])]
-    target_z = zs[0]
-    if any(abs(z - target_z) > SURFACE_TOL_M for z in zs):
+def _supports_elevated_finish_line(start: tuple, end: tuple, seg_points: list, world: dict) -> bool:
+    """Whether one level step box standing on z = 0 supports the 1.0 m outward sweep."""
+    if not seg_points:
+        return False
+    zs = [pt[2] if isinstance(pt, (list, tuple)) and len(pt) > 2 else None for pt in seg_points]
+    if any(not _is_finite_number(z) or z < -EPS for z in zs):
+        return False
+    if max(zs) - min(zs) > SURFACE_TOL_M:
         return False
     return any(
         g["role"] == "step"
-        and abs(geo.top(g) - target_z) <= SURFACE_TOL_M
+        and _is_level_box(g)
+        and g["size"][2] > 0
+        and abs(geo.bottom(g)) <= EPS
+        and all(abs(geo.top(g) - z) <= SURFACE_TOL_M for z in zs)
         and _swept_on_box(start, end, g)
         for g in world["geometry"]
     )
@@ -284,14 +309,29 @@ def boundary_errors(world: dict) -> list[BoundaryError]:
                 errors.append(BoundaryError("finish-line-revision", name))
             if name not in finishes:
                 errors.append(BoundaryError("finish-line-not-finish", name))
-            elevated = (
-                world.get("format") == FORMAT_04
-                and segment is not None
-                and segment["type"] == "segment"
-                and any(pt[2] > EPS for pt in (*segment["points"], segment["reference"]))
+            seg_points = (
+                [*segment["points"], segment["reference"]]
+                if segment is not None
+                and segment.get("type") == "segment"
+                and isinstance(segment.get("points"), list)
+                and "reference" in segment
+                else (
+                    list(segment["points"])
+                    if segment is not None
+                    and segment.get("type") == "segment"
+                    and isinstance(segment.get("points"), list)
+                    else None
+                )
+            )
+            elevated = seg_points is not None and any(
+                not isinstance(pt, (list, tuple))
+                or len(pt) <= 2
+                or not _is_finite_number(pt[2])
+                or abs(pt[2]) > EPS
+                for pt in seg_points
             )
             if not any(_supports_finish_line(start, end, f) for f in floors) or (
-                elevated and not _supports_elevated_finish_line(start, end, segment, world)
+                elevated and not _supports_elevated_finish_line(start, end, seg_points, world)
             ):
                 errors.append(BoundaryError("finish-line-unsupported", name))
         elif not any(_on_one_side(start, end, f, tol) for f in floors):
